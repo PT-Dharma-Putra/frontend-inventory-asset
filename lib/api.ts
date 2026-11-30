@@ -1,4 +1,33 @@
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+const ENV_API_URL = process.env.NEXT_PUBLIC_API_URL?.trim();
+const DEFAULT_FALLBACK_URL = 'http://localhost:5004/api';
+
+// Pengecekan apakah API URL benar-benar berasal dari .env
+export const isUsingEnvApiUrl = Boolean(ENV_API_URL);
+
+// Log pengecekan di browser Console (F12) dan Terminal Server
+if (typeof window !== 'undefined') {
+  if (isUsingEnvApiUrl) {
+    console.info(
+      `%c[API CONFIG] ✅ Terhubung via .env: ${ENV_API_URL}`,
+      'color: #10b981; font-weight: bold; font-size: 12px; padding: 2px 4px;'
+    );
+  } else {
+    console.warn(
+      `%c[API CONFIG] ⚠️ PERINGATAN: NEXT_PUBLIC_API_URL tidak ditemukan di .env! Menggunakan fallback: ${DEFAULT_FALLBACK_URL}`,
+      'color: #f59e0b; font-weight: bold; font-size: 12px; padding: 2px 4px;'
+    );
+  }
+} else {
+  if (isUsingEnvApiUrl) {
+    console.log(`[API CONFIG] ✅ Server Next.js membaca .env: ${ENV_API_URL}`);
+  } else {
+    console.warn(`[API CONFIG] ⚠️ Server Next.js: NEXT_PUBLIC_API_URL tidak ditemukan di .env! Fallback: ${DEFAULT_FALLBACK_URL}`);
+  }
+}
+
+// Pastikan tidak ada trailing slash ganda di akhir URL
+export const API_BASE_URL = (ENV_API_URL || DEFAULT_FALLBACK_URL).replace(/\/+$/, '');
+
 
 export interface OverviewData {
   totalFixAssetCount: number;
