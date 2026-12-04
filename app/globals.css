@@ -89,7 +89,7 @@ body {
 @media print {
   @page {
     size: A4 portrait;
-    margin: 10mm;
+    margin: 5mm 2mm;
   }
 
   html,
@@ -102,10 +102,6 @@ body {
     padding: 0 !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
-  }
-
-  .no-print {
-    display: none !important;
   }
 
   .print-modal-root {
@@ -121,6 +117,7 @@ body {
     padding: 0 !important;
     margin: 0 !important;
     border: none !important;
+    border-radius: 0 !important;
     box-shadow: none !important;
   }
 
@@ -135,8 +132,40 @@ body {
     margin: 0 !important;
   }
 
+  .print-barcode-grid {
+    display: grid !important;
+    grid-template-columns: repeat(4, 5cm) !important;
+    column-gap: 1.2mm !important;
+    row-gap: 3mm !important;
+    justify-content: center !important;
+    align-content: start !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
   .print-label-card {
     break-inside: avoid !important;
     page-break-inside: avoid !important;
+  }
+
+  .print-barcode-card-5cm:not(.no-print) {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 5cm !important;
+    height: 5cm !important;
+    min-width: 5cm !important;
+    max-width: 5cm !important;
+    min-height: 5cm !important;
+    max-height: 5cm !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .no-print {
+    display: none !important;
   }
 }

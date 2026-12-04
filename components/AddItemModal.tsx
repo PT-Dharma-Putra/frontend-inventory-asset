@@ -26,6 +26,7 @@ import {
   DEFAULT_FIX_ASSET_TYPES,
   getTypeBarangDefaultUmur,
   calculateFixAssetAutoValues,
+  getPemilikCode,
 } from "@/lib/api";
 
 interface AddItemModalProps {
@@ -384,16 +385,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
     const trimmedNama = namaBarang.trim();
     const lookupTarget = trimmedJenis || trimmedNama;
 
-    const upperPemilik = finalPemilik.toUpperCase();
-    const isDpm = upperPemilik.includes("DPM");
-    const isBoyke = upperPemilik.includes("BOYKE") || upperPemilik.includes("YBD");
-    const codePrefix = isDpm
-      ? "DPM"
-      : isBoyke
-      ? "YBD"
-      : upperPemilik.includes("DPSA")
-      ? "DPSA"
-      : finalPemilik.replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 6) || "DPSA";
+    const codePrefix = getPemilikCode(finalPemilik);
 
     const roomAbbr = getRoomAbbreviation(finalRuangan);
 
@@ -962,7 +954,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
                   <div className="mt-2">
                     <input
                       type="text"
-                      placeholder="Ketik nama pemilik baru..."
+                      placeholder="Contoh: PT. Maju Jaya, CV. Karya Mandiri, DPSA..."
                       value={customPemilik}
                       onChange={(e) => setCustomPemilik(e.target.value)}
                       className="w-full px-3 py-1.5 text-xs bg-white border border-blue-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-medium"
@@ -1353,7 +1345,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
                     <div className="mt-2">
                       <input
                         type="text"
-                        placeholder="Ketik nama pemilik baru..."
+                        placeholder="Contoh: PT. Maju Jaya, CV. Karya Mandiri, DPSA..."
                         value={customPemilik}
                         onChange={(e) => setCustomPemilik(e.target.value)}
                         className="w-full px-3 py-1.5 text-xs bg-white border border-emerald-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 font-medium"

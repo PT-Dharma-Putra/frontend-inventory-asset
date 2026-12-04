@@ -21,6 +21,7 @@ import {
   generateLocationAbbreviation,
   getInventoryPemilik,
   getFixAssetPemilik,
+  getPemilikCode,
   getInventoryTotalHarga,
 } from "@/lib/api";
 
@@ -164,14 +165,7 @@ export const EditItemModal: React.FC<EditItemModalProps> = ({
     setPemilikFix(val);
 
     if (kodeAktiva && !kodeAktiva.startsWith("-")) {
-      const upper = val.toUpperCase();
-      const targetTag = upper.includes("DPM")
-        ? "DPM"
-        : upper.includes("BOYKE") || upper.includes("YBD")
-        ? "YBD"
-        : upper.includes("DPSA")
-        ? "DPSA"
-        : val.replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 6) || "DPSA";
+      const targetTag = getPemilikCode(val);
       const parts = kodeAktiva.split("/").filter(Boolean);
       if (parts.length >= 5) {
         const curSeg = parts[4].trim();
@@ -314,18 +308,17 @@ export const EditItemModal: React.FC<EditItemModalProps> = ({
     setIsCustomOwner(false);
     setPemilikInv(val);
 
-    // Auto-update prefix in kodeBarang (e.g. INVNT/DPSA/... -> INVNT/DPM/... or INVNT/YBD/...)
+    // Auto-update prefix in kodeBarang while preserving divisi suffix (e.g. INVNT/DPSA-DPSA/... -> INVNT/DPM-DPSA/...)
     if (kodeBarang && !kodeBarang.startsWith("-")) {
-      const targetTag =
-        val === "DPSA"
-          ? "DPSA"
-          : val === "DPM"
-          ? "DPM"
-          : val === "Pak Boyke"
-          ? "YBD"
-          : val.replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
-      if (targetTag) {
-        const updated = kodeBarang.replace(/\/(DPSA|DPM|YBD|[A-Za-z0-9_-]+)\//, `/${targetTag}/`);
+      const targetTag = getPemilikCode(val);
+      const parts = kodeBarang.split("/").filter(Boolean);
+      if (parts.length >= 2 && targetTag) {
+        const curSeg = parts[1].trim();
+        const divSuffix = curSeg.includes("-")
+          ? curSeg.split("-").slice(1).join("-")
+          : "";
+        parts[1] = divSuffix ? `${targetTag}-${divSuffix}` : targetTag;
+        const updated = parts.join("/");
         if (updated !== kodeBarang) {
           setKodeBarang(updated);
         }
@@ -779,7 +772,7 @@ export const EditItemModal: React.FC<EditItemModalProps> = ({
                     type="text"
                     value={customFixOwnerInput}
                     onChange={(e) => setCustomFixOwnerInput(e.target.value)}
-                    placeholder="Ketik nama pemilik baru..."
+                    placeholder="Contoh: PT. Maju Jaya, CV. Karya Mandiri, DPSA..."
                     className="mt-2 w-full px-3.5 py-2 text-xs bg-white border border-blue-300 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-medium"
                   />
                 )}
@@ -1105,7 +1098,7 @@ export const EditItemModal: React.FC<EditItemModalProps> = ({
                       <div className="mt-2">
                         <input
                           type="text"
-                          placeholder="Ketik nama pemilik baru..."
+                          placeholder="Contoh: PT. Maju Jaya, CV. Karya Mandiri, DPSA..."
                           value={customOwnerInput}
                           onChange={(e) => setCustomOwnerInput(e.target.value)}
                           className="w-full px-3 py-1.5 text-xs bg-white border border-emerald-300 rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 font-medium"
