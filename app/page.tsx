@@ -2691,7 +2691,7 @@ export default function Home() {
 
       {/* Floating Top Control when in Simulated Mobile Mode on Desktop */}
       {isSimulatedMobile && (
-        <div className="w-full max-w-[460px] bg-slate-900 text-white px-4 py-2.5 rounded-t-2xl shadow-lg border-b border-slate-700/80 text-xs flex items-center justify-between z-50">
+        <div className="w-full max-w-[460px] bg-slate-900 text-white px-4 py-2.5 rounded-t-2xl shadow-lg border-b border-slate-700/80 text-xs flex items-center justify-between z-50 no-print">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
             <span className="font-semibold text-slate-200">Mode Mobile Aktif (Simulasi)</span>
@@ -2711,8 +2711,8 @@ export default function Home() {
       <div
         className={
           isSimulatedMobile
-            ? "w-full max-w-[460px] min-h-[85vh] bg-[#f3f6fa] shadow-2xl rounded-b-2xl border-x border-b border-slate-300 relative flex flex-col overflow-hidden ring-8 ring-slate-800/10"
-            : "w-full flex min-h-screen"
+            ? "w-full max-w-[460px] min-h-[85vh] bg-[#f3f6fa] shadow-2xl rounded-b-2xl border-x border-b border-slate-300 relative flex flex-col overflow-hidden ring-8 ring-slate-800/10 no-print"
+            : "w-full flex min-h-screen no-print"
         }
       >
         {/* Sidebar */}

@@ -1237,6 +1237,13 @@ export async function parseFixAssetExcel(
         ? formatMultilineText(rawLokasiVal, "-")
         : "-";
     const keterangan = formatMultilineText(getVal("keterangan", "ket", "notes", "catatan"), "-");
+    const rawFixPemilik = String(getVal("pemilik", "pemilikan", "kepemilikan", "owner", "alokasi") || "").trim();
+    const pemilikFix =
+      rawFixPemilik && rawFixPemilik !== "-"
+        ? rawFixPemilik.toUpperCase() === "YBD"
+          ? "Pak Boyke"
+          : rawFixPemilik
+        : "DPSA";
     const foto = resolveRowImage(
       getCanon(
         "foto",
@@ -1298,6 +1305,7 @@ export async function parseFixAssetExcel(
       penyusutanBln,
       fixAkumulasi,
       lokasi,
+      pemilik: pemilikFix,
       keterangan,
       foto,
     });
@@ -1804,13 +1812,11 @@ export async function parseInventoryExcel(
 
     if (rawPemilik && rawPemilik !== "-") {
       const pUpper = rawPemilik.toUpperCase();
-      if (pUpper.includes("DPM")) pemilik = "DPM";
-      else if (pUpper.includes("BOYKE") || pUpper.includes("YBD")) pemilik = "Pak Boyke";
-      else if (pUpper.includes("DPSA")) pemilik = "DPSA";
+      if (pUpper === "YBD") pemilik = "Pak Boyke";
       else pemilik = rawPemilik;
-    } else if (dpm > 0 || rawKodeUpper.includes("/DPM/")) {
+    } else if (dpm > 0 || rawKodeUpper.includes("/DPM/") || rawKodeUpper.includes("/DPM-")) {
       pemilik = "DPM";
-    } else if (pakBoyke > 0 || rawKodeUpper.includes("/YBD/") || rawKodeUpper.includes("BOYKE")) {
+    } else if (pakBoyke > 0 || rawKodeUpper.includes("/YBD/") || rawKodeUpper.includes("/YBD-") || rawKodeUpper.includes("BOYKE")) {
       pemilik = "Pak Boyke";
     }
 
@@ -1874,16 +1880,21 @@ export async function parseInventoryExcel(
         : totalCalc;
 
     // Keep dpsa, dpm, pakBoyke synced with pemilik & totalHargaPerolehan so Overview dashboard stays accurate
-    if (pemilik.toUpperCase().includes("DPM")) {
+    const pemilikUpperAlloc = pemilik.toUpperCase();
+    if (pemilikUpperAlloc.includes("DPM")) {
       dpm = totalHargaPerolehan;
       dpsa = 0;
       pakBoyke = 0;
-    } else if (pemilik.toUpperCase().includes("BOYKE") || pemilik.toUpperCase().includes("YBD")) {
+    } else if (pemilikUpperAlloc.includes("BOYKE") || pemilikUpperAlloc.includes("YBD")) {
       pakBoyke = totalHargaPerolehan;
       dpsa = 0;
       dpm = 0;
-    } else {
+    } else if (pemilikUpperAlloc.includes("DPSA") || pemilikUpperAlloc.includes("DHARMA PUTRA")) {
       dpsa = totalHargaPerolehan;
+      dpm = 0;
+      pakBoyke = 0;
+    } else {
+      dpsa = 0;
       dpm = 0;
       pakBoyke = 0;
     }

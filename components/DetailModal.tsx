@@ -2,7 +2,7 @@
 
 import React from "react";
 import { X, Printer, QrCode, Building2, Package, Tag, MapPin, Calendar, DollarSign, Edit3, Trash2, ExternalLink, ShieldCheck, ArrowRight } from "lucide-react";
-import { FixAssetItem, InventoryItem, formatRupiah, formatImageDisplayUrl, handleGoogleDriveImageError, extractGoogleDriveFileId, getInventoryTotalHarga, getInventoryPemilik, buildScanQrUrl, User, getDivisiCompanyImage, extractItemDivisi } from "@/lib/api";
+import { FixAssetItem, InventoryItem, formatRupiah, formatImageDisplayUrl, handleGoogleDriveImageError, extractGoogleDriveFileId, getInventoryTotalHarga, getInventoryPemilik, getFixAssetPemilik, buildScanQrUrl, User, getDivisiCompanyImage, extractItemDivisi } from "@/lib/api";
 import { QrCodeSvg } from "./PrintBarcodeModal";
 
 interface DetailModalProps {
@@ -41,6 +41,10 @@ export const DetailModal: React.FC<DetailModalProps> = ({ item, type, isScanView
         activeDivisi.toUpperCase() !== "SEMUA"
       ? activeDivisi
       : itemDivisi;
+
+  const itemOwner = isFixAsset
+    ? getFixAssetPemilik(fixItem)
+    : getInventoryPemilik(invItem);
 
   const stickerLogo =
     getDivisiCompanyImage(targetDivisi) ||
@@ -131,7 +135,7 @@ export const DetailModal: React.FC<DetailModalProps> = ({ item, type, isScanView
                     }}
                   />
                   <span className="text-[11px] font-bold tracking-wider text-blue-600 uppercase">
-                    PT {targetDivisi || "DPSA"} ASSET LABEL
+                    {itemOwner || targetDivisi || "DPSA"} ASSET LABEL
                   </span>
                 </div>
                 <h4 className="text-base font-bold text-slate-900 leading-snug">

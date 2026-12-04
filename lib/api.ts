@@ -1239,15 +1239,14 @@ export function getInventoryTotalHarga(item: Partial<InventoryItem>): number {
 }
 
 /**
- * Resolves the Pemilik / Pemilikan label ("DPSA", "DPM", or "Pak Boyke") for an Inventory item.
+ * Resolves the Pemilik / Pemilikan label for an Inventory item.
+ * Preserves the exact owner name including PT / CV / custom entity names.
  */
 export function getInventoryPemilik(item: Partial<InventoryItem>): string {
   const raw = String(item.pemilik || "").trim();
   if (raw && raw !== "-") {
     const upper = raw.toUpperCase();
-    if (upper.includes("DPM")) return "DPM";
-    if (upper.includes("BOYKE") || upper.includes("YBD")) return "Pak Boyke";
-    if (upper.includes("DPSA")) return "DPSA";
+    if (upper === "YBD") return "Pak Boyke";
     return raw;
   }
   if ((Number(item.dpm) || 0) > 0) return "DPM";
@@ -1255,9 +1254,25 @@ export function getInventoryPemilik(item: Partial<InventoryItem>): string {
   if ((Number(item.dpsa) || 0) > 0) return "DPSA";
 
   const code = String(item.kodeBarang || item.kodeBarcode || "").toUpperCase();
-  if (code.includes("/DPM/")) return "DPM";
-  if (code.includes("/YBD/") || code.includes("BOYKE")) return "Pak Boyke";
+  if (code.includes("/DPM/") || code.includes("/DPM-")) return "DPM";
+  if (code.includes("/YBD/") || code.includes("/YBD-") || code.includes("BOYKE")) return "Pak Boyke";
   return "DPSA";
+}
+
+/**
+ * Generates a compact alphanumeric code tag for Kode Barang / Kode Aktiva from an owner name,
+ * cleanly handling PT / CV / UD / PD prefixes while preserving canonical tags (DPSA, DPM, YBD).
+ */
+export function getPemilikCode(pemilikLabel?: string): string {
+  const raw = String(pemilikLabel || "").trim();
+  if (!raw || raw === "-") return "DPSA";
+  const upper = raw.toUpperCase();
+  if (isDpsaDivisi(upper) || upper.includes("DPSA")) return "DPSA";
+  if (upper.includes("DPM")) return "DPM";
+  if (upper.includes("BOYKE") || upper.includes("YBD")) return "YBD";
+  const withoutPrefix = upper.replace(/^(PT|CV|UD|PD|FA|TBK)\.?\s+/i, "").trim();
+  const clean = (withoutPrefix || upper).replace(/[^A-Z0-9]/g, "");
+  return clean.slice(0, 8) || "DPSA";
 }
 
 const COMPOUND_TWO_WORD_PREFIXES = new Set([
@@ -2097,14 +2112,7 @@ export function formatInventoryKodeBarang(
   activeDivisi?: string
 ): string {
   const pemilikLabel = getInventoryPemilik(item);
-  const pUpper = pemilikLabel.toUpperCase();
-  const codePrefix = pUpper.includes("DPM")
-    ? "DPM"
-    : pUpper.includes("BOYKE") || pUpper.includes("YBD")
-    ? "YBD"
-    : pUpper.includes("DPSA")
-    ? "DPSA"
-    : pemilikLabel.replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 6) || "DPSA";
+  const codePrefix = getPemilikCode(pemilikLabel);
 
   const rawDiv = String(item.divisi || activeDivisi || "DPSA").trim();
   const divisiCode = !rawDiv || isAllDivisiValue(rawDiv) ? "DPSA" : getDivisiCode(rawDiv);
@@ -2857,16 +2865,9 @@ export function formatFixAssetKodeBarang(
   const tipeCode = getFixAssetTypeCode(item.typeAktiva, existingKode, masterTypes);
   const blnRoman = getFixAssetRomanMonth(item.bulan, item.tglPerolehan, existingKode);
 
-  // Extract Pemilik code (DPSA, DPM, YBD, etc.)
+  // Extract Pemilik code (DPSA, DPM, YBD, or custom PT/CV owner)
   const pemilikLabel = getFixAssetPemilik(item);
-  const pUpper = pemilikLabel.toUpperCase();
-  const pemilikCode = pUpper.includes("DPM")
-    ? "DPM"
-    : pUpper.includes("BOYKE") || pUpper.includes("YBD")
-    ? "YBD"
-    : pUpper.includes("DPSA")
-    ? "DPSA"
-    : pemilikLabel.replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 6) || "DPSA";
+  const pemilikCode = getPemilikCode(pemilikLabel);
 
   // Extract Divisi segment from item.divisi / activeDivisi, else DPSA
   const rawDiv = String(item.divisi || activeDivisi || "").trim();
