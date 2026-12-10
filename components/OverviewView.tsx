@@ -55,19 +55,12 @@ interface CombinedOwnerEntry {
 }
 
 function normalizeOwnerKey(owner: string): string {
-  const upper = (owner || "").trim().toUpperCase();
-  if (upper.includes("DPM")) return "dpm";
-  if (upper.includes("BOYKE") || upper.includes("YBD")) return "pak boyke";
-  if (upper.includes("DPSA")) return "dpsa";
-  return upper.toLowerCase();
+  return (owner || "").trim().toLowerCase() || "dpsa";
 }
 
 function getCanonicalOwnerLabel(owner: string): string {
-  const upper = (owner || "").trim().toUpperCase();
-  if (upper.includes("DPM")) return "DPM";
-  if (upper.includes("BOYKE") || upper.includes("YBD")) return "Pak Boyke";
-  if (upper.includes("DPSA")) return "PT DPSA";
-  return owner.trim();
+  const cleaned = (owner || "").trim();
+  return cleaned && cleaned !== "-" ? cleaned : "DPSA";
 }
 
 function formatQty(value: number): string {
@@ -90,7 +83,7 @@ function getOwnerAccent(label: string) {
       border: "border-l-emerald-600",
       text: "text-emerald-600",
       pill: "bg-emerald-50 text-emerald-700 border-emerald-200",
-      subtitle: "Alokasi Aset DPM",
+      subtitle: `Alokasi Aset ${label}`,
     };
   }
   if (upper.includes("BOYKE") || upper.includes("YBD")) {
@@ -98,7 +91,7 @@ function getOwnerAccent(label: string) {
       border: "border-l-purple-600",
       text: "text-purple-600",
       pill: "bg-purple-50 text-purple-700 border-purple-200",
-      subtitle: "Alokasi Aset Pak Boyke",
+      subtitle: `Alokasi Aset ${label}`,
     };
   }
   if (upper.includes("DPSA")) {
@@ -106,7 +99,7 @@ function getOwnerAccent(label: string) {
       border: "border-l-blue-600",
       text: "text-blue-600",
       pill: "bg-blue-50 text-blue-700 border-blue-200",
-      subtitle: "Alokasi Aset PT DPSA",
+      subtitle: `Alokasi Aset ${label}`,
     };
   }
   return {
@@ -300,7 +293,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         ownerMap.set("dpsa", { label: "PT DPSA", count: 0, qty: 0, value: data.allocationDPSA });
       }
       if (data.allocationDPM > 0) {
-        ownerMap.set("dpm", { label: "DPM", count: 0, qty: 0, value: data.allocationDPM });
+        ownerMap.set("pt dpm", { label: "PT DPM", count: 0, qty: 0, value: data.allocationDPM });
       }
       if (data.allocationPakBoyke > 0) {
         ownerMap.set("pak boyke", {

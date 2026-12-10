@@ -90,16 +90,17 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
   );
 
   // Unique list of previously inputted owners / pemilik (from Import Excel or Tambah Barang Inventory)
-  const ownerOptions = Array.from(
+  const cleanedExistingOwners = Array.from(
     new Set(
-      [
-        "DPSA",
-        "DPM",
-        "Pak Boyke",
-        ...existingOwners.map((p) => String(p || "").trim()),
-      ].filter((p) => Boolean(p) && p !== "-")
+      existingOwners
+        .map((p) => String(p || "").trim())
+        .filter((p) => Boolean(p) && p !== "-")
     )
   );
+  const ownerOptions =
+    cleanedExistingOwners.length > 0
+      ? cleanedExistingOwners
+      : ["PT DPSA", "PT DPM", "Pak Boyke"];
 
   // Fix Asset State
   const typeOptions =
@@ -939,13 +940,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
                 >
                   {ownerOptions.map((ownerName) => (
                     <option key={ownerName} value={ownerName}>
-                      {ownerName === "DPSA"
-                        ? "DPSA (PT DPSA)"
-                        : ownerName === "DPM"
-                        ? "DPM (PT DPM)"
-                        : ownerName === "Pak Boyke"
-                        ? "Pak Boyke (Pribadi)"
-                        : ownerName}
+                      {ownerName}
                     </option>
                   ))}
                   <option value="__NEW_OWNER__">+ Pemilik Lainnya / Kustom...</option>
@@ -1330,13 +1325,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
                   >
                     {ownerOptions.map((ownerName) => (
                       <option key={ownerName} value={ownerName}>
-                        {ownerName === "DPSA"
-                          ? "DPSA (PT DPSA)"
-                          : ownerName === "DPM"
-                          ? "DPM (PT DPM)"
-                          : ownerName === "Pak Boyke"
-                          ? "Pak Boyke (Pribadi)"
-                          : ownerName}
+                        {ownerName}
                       </option>
                     ))}
                     <option value="__NEW_OWNER__">+ Pemilik Lainnya / Kustom...</option>

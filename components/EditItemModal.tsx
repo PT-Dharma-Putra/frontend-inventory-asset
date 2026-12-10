@@ -33,11 +33,13 @@ interface EditItemModalProps {
   masterLokasi?: { id: number; kode: string; nama: string }[];
   masterInventoryLokasi?: { id: number; kode: string; nama: string }[];
   existingFixAssetJenisNames?: { id: number; namaBarang: string }[];
+  existingItemNames?: { id: number; namaBarang: string }[];
   existingRooms?: string[];
   existingOwners?: string[];
   onAddMasterFixAssetType?: (nama: string) => void;
   onAddMasterFixAssetJenis?: (nama: string) => void;
   onAddMasterFixAssetLokasi?: (kode: string, nama: string) => void;
+  onAddMasterNamaBarang?: (nama: string, ruangan?: string) => void;
   onClose: () => void;
   onSaveFixAsset: (id: number, data: Partial<FixAssetItem>) => Promise<void>;
   onSaveInventory: (id: number, data: Partial<InventoryItem>) => Promise<void>;
@@ -51,11 +53,13 @@ export const EditItemModal: React.FC<EditItemModalProps> = ({
   masterLokasi = [],
   masterInventoryLokasi = [],
   existingFixAssetJenisNames = [],
+  existingItemNames = [],
   existingRooms = [],
   existingOwners = [],
   onAddMasterFixAssetType,
   onAddMasterFixAssetJenis,
   onAddMasterFixAssetLokasi,
+  onAddMasterNamaBarang,
   onClose,
   onSaveFixAsset,
   onSaveInventory,
@@ -136,16 +140,19 @@ export const EditItemModal: React.FC<EditItemModalProps> = ({
   const [keteranganFix, setKeteranganFix] = useState(fix?.keterangan || "");
   const [fotoFix, setFotoFix] = useState(fix?.foto || "");
 
-  const initialFixPemilik = fix ? (fix.pemilik || getFixAssetPemilik(fix) || "DPSA") : "DPSA";
-  const allFixOwnerOptions = Array.from(
-    new Set([
-      "DPSA",
-      "DPM",
-      "Pak Boyke",
-      ...existingOwners.map((o) => o.trim()).filter(Boolean),
-      initialFixPemilik,
-    ].filter(Boolean))
+  const initialFixPemilik = fix ? (fix.pemilik || getFixAssetPemilik(fix) || "PT DPSA") : "PT DPSA";
+  const cleanedFixExistingOwners = Array.from(
+    new Set(
+      [
+        ...existingOwners.map((o) => String(o || "").trim()),
+        initialFixPemilik,
+      ].filter((o) => Boolean(o) && o !== "-")
+    )
   );
+  const allFixOwnerOptions =
+    cleanedFixExistingOwners.length > 0
+      ? cleanedFixExistingOwners
+      : ["PT DPSA", "PT DPM", "Pak Boyke"];
   const isInitialFixOwnerKnown = allFixOwnerOptions.includes(initialFixPemilik);
   const [pemilikFix, setPemilikFix] = useState(initialFixPemilik);
   const [isCustomFixOwner, setIsCustomFixOwner] = useState(!isInitialFixOwnerKnown);
@@ -259,6 +266,26 @@ export const EditItemModal: React.FC<EditItemModalProps> = ({
   );
 
   const [namaBarang, setNamaBarang] = useState(inv?.namaBarang || "");
+  const initialInvJenis =
+    inv?.jenisBarang && inv.jenisBarang !== "-" ? inv.jenisBarang.trim() : "";
+  const isInitialInvJenisKnown =
+    !initialInvJenis ||
+    existingItemNames.some(
+      (j) => j.namaBarang.toLowerCase() === initialInvJenis.toLowerCase()
+    );
+  const [jenisBarangInv, setJenisBarangInv] = useState(
+    isInitialInvJenisKnown
+      ? existingItemNames.find(
+          (j) => j.namaBarang.toLowerCase() === initialInvJenis.toLowerCase()
+        )?.namaBarang || ""
+      : ""
+  );
+  const [isCustomJenisInv, setIsCustomJenisInv] = useState(
+    Boolean(initialInvJenis && !isInitialInvJenisKnown)
+  );
+  const [customJenisInv, setCustomJenisInv] = useState(
+    initialInvJenis && !isInitialInvJenisKnown ? initialInvJenis : ""
+  );
   const [tipeUkuran, setTipeUkuran] = useState(inv?.tipeUkuran || "");
   const [satuanInv, setSatuanInv] = useState(inv?.satuan || "Unit");
   const [jumlahInv, setJumlahInv] = useState(String(inv?.jumlah || 1));
@@ -277,10 +304,22 @@ export const EditItemModal: React.FC<EditItemModalProps> = ({
   const [hargaSatuan, setHargaSatuan] = useState(String(inv?.hargaSatuan || 0));
 
   // Dynamic Kepemilikan & Alokasi State
-  const isInitialStandard = ["DPSA", "DPM", "Pak Boyke"].includes(initialPemilik);
+  const cleanedInvExistingOwners = Array.from(
+    new Set(
+      [
+        ...existingOwners.map((o) => String(o || "").trim()),
+        initialPemilik,
+      ].filter((o) => Boolean(o) && o !== "-")
+    )
+  );
+  const allOwnerOptions =
+    cleanedInvExistingOwners.length > 0
+      ? cleanedInvExistingOwners
+      : ["PT DPSA", "PT DPM", "Pak Boyke"];
+  const isInitialOwnerKnown = allOwnerOptions.includes(initialPemilik);
   const [pemilikInv, setPemilikInv] = useState(initialPemilik);
-  const [isCustomOwner, setIsCustomOwner] = useState(!isInitialStandard);
-  const [customOwnerInput, setCustomOwnerInput] = useState(!isInitialStandard ? initialPemilik : "");
+  const [isCustomOwner, setIsCustomOwner] = useState(!isInitialOwnerKnown);
+  const [customOwnerInput, setCustomOwnerInput] = useState(!isInitialOwnerKnown ? initialPemilik : "");
   const [singleAmount, setSingleAmount] = useState(String(initialTotal || 0));
 
   const [keteranganInv, setKeteranganInv] = useState(inv?.keterangan || "");
@@ -289,16 +328,6 @@ export const EditItemModal: React.FC<EditItemModalProps> = ({
   const effectivePemilik = isCustomOwner
     ? customOwnerInput.trim() || "DPSA"
     : pemilikInv || "DPSA";
-
-  const allOwnerOptions = Array.from(
-    new Set([
-      "DPSA",
-      "DPM",
-      "Pak Boyke",
-      ...existingOwners.map((o) => o.trim()).filter(Boolean),
-      initialPemilik,
-    ].filter(Boolean))
-  );
 
   const handleOwnerSelect = (val: string) => {
     if (val === "CUSTOM") {
@@ -407,6 +436,28 @@ export const EditItemModal: React.FC<EditItemModalProps> = ({
     }
   };
 
+  const handleInvJenisValueChange = (newJenis: string) => {
+    const trimmed = newJenis.trim();
+    if (!kodeBarang || !trimmed) return;
+    const matched = existingItemNames.find(
+      (e) => e.namaBarang.trim().toLowerCase() === trimmed.toLowerCase()
+    );
+    const targetJenisId = matched ? matched.id : existingItemNames.length + 1;
+    const parts = kodeBarang.split("/");
+    if (parts.length >= 4) {
+      const seg2 = parts[2];
+      if (/\.(\d+)\.(\d+)$/.test(seg2)) {
+        parts[2] = seg2.replace(/\.(\d+)\.(\d+)$/, `.${targetJenisId}.$2`);
+      } else if (/\.(\d+)$/.test(seg2)) {
+        parts[2] = seg2.replace(/\.(\d+)$/, `.${targetJenisId}`);
+      }
+      const updated = parts.join("/");
+      if (updated !== kodeBarang) {
+        setKodeBarang(updated);
+      }
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
@@ -486,6 +537,15 @@ export const EditItemModal: React.FC<EditItemModalProps> = ({
         });
       } else if (!isFix && inv) {
         const finalRuanganInv = (isCustomRoomInv ? customRoomInv.trim() : ruanganInv.trim()) || "-";
+        const finalJenisInv = (isCustomJenisInv ? customJenisInv.trim() : jenisBarangInv.trim());
+        if (finalJenisInv) {
+          const existsInMaster = existingItemNames.some(
+            (e) => e.namaBarang.toLowerCase() === finalJenisInv.toLowerCase()
+          );
+          if (!existsInMaster) {
+            onAddMasterNamaBarang?.(finalJenisInv, finalRuanganInv);
+          }
+        }
         const finalKondisiInv = (isCustomKondisiInv ? customKondisiInv.trim() : kondisi) || "Baik";
         const finalTotal = Number(singleAmount) || 0;
         const upperPemilik = effectivePemilik.toUpperCase();
@@ -516,7 +576,9 @@ export const EditItemModal: React.FC<EditItemModalProps> = ({
 
         await onSaveInventory(inv.id, {
           kodeBarang,
+          kodeBarcode: kodeBarang,
           ruangan: finalRuanganInv,
+          jenisBarang: finalJenisInv,
           namaBarang: normalizeItemTypo(namaBarang.trim()),
           tipeUkuran,
           satuan: satuanInv,
@@ -756,13 +818,7 @@ export const EditItemModal: React.FC<EditItemModalProps> = ({
                 >
                   {allFixOwnerOptions.map((o) => (
                     <option key={o} value={o}>
-                      {o === "DPSA"
-                        ? "DPSA (PT DPSA)"
-                        : o === "DPM"
-                        ? "DPM (PT DPM)"
-                        : o === "Pak Boyke"
-                        ? "Pak Boyke (Pribadi)"
-                        : o}
+                      {o}
                     </option>
                   ))}
                   <option value="CUSTOM">+ Pemilik Lainnya / Kustom...</option>
@@ -906,8 +962,8 @@ export const EditItemModal: React.FC<EditItemModalProps> = ({
             </>
           ) : (
             <>
-              {/* Row 1: Kode Barang, Lokasi & Nama Barang */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {/* Row 1: Kode Barang & Lokasi */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
                     Kode Barang
@@ -954,6 +1010,53 @@ export const EditItemModal: React.FC<EditItemModalProps> = ({
                         onChange={(e) => {
                           setCustomRoomInv(e.target.value);
                           handleInvRoomValueChange(e.target.value);
+                        }}
+                        className="w-full px-3 py-1.5 text-xs bg-white border border-emerald-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 font-medium"
+                      />
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Row 1b: Jenis Barang & Nama Barang */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Jenis Barang
+                  </label>
+                  <select
+                    value={isCustomJenisInv ? "CUSTOM" : jenisBarangInv}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (val === "CUSTOM") {
+                        setIsCustomJenisInv(true);
+                      } else {
+                        setIsCustomJenisInv(false);
+                        setJenisBarangInv(val);
+                        if (val) {
+                          handleInvJenisValueChange(val);
+                        }
+                      }
+                    }}
+                    className="w-full pl-3.5 pr-9 py-2 text-xs bg-white border border-slate-200 rounded-xl hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 font-medium text-slate-800 shadow-2xs transition-all cursor-pointer"
+                  >
+                    <option value="">-- Otomatis dari Nama Barang --</option>
+                    {existingItemNames.map((entry) => (
+                      <option key={`${entry.id}-${entry.namaBarang}`} value={entry.namaBarang}>
+                        {entry.namaBarang}
+                      </option>
+                    ))}
+                    <option value="CUSTOM">+ Tambah Jenis Barang Baru...</option>
+                  </select>
+                  {isCustomJenisInv && (
+                    <div className="mt-2">
+                      <input
+                        type="text"
+                        placeholder="Ketik jenis barang baru (contoh: Kursi)..."
+                        value={customJenisInv}
+                        onChange={(e) => {
+                          setCustomJenisInv(e.target.value);
+                          handleInvJenisValueChange(e.target.value);
                         }}
                         className="w-full px-3 py-1.5 text-xs bg-white border border-emerald-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 font-medium"
                       />
@@ -1082,13 +1185,7 @@ export const EditItemModal: React.FC<EditItemModalProps> = ({
                     >
                       {allOwnerOptions.map((opt) => (
                         <option key={opt} value={opt}>
-                          {opt === "DPSA"
-                            ? "DPSA (PT DPSA)"
-                            : opt === "DPM"
-                            ? "DPM (PT DPM)"
-                            : opt === "Pak Boyke"
-                            ? "Pak Boyke (Pribadi)"
-                            : opt}
+                          {opt}
                         </option>
                       ))}
                       <option value="CUSTOM">+ Pemilik Lainnya / Kustom...</option>
