@@ -849,6 +849,20 @@ export default function Home() {
     // 3. Scan inventory items: either match to an existing Jenis Barang slot (longest keyword match first)
     //    or extract concise Jenis Barang from Nama Barang (e.g. "Meja Kerja" -> "Meja")
     inventory.forEach((it) => {
+      const idOverride = (namaToJenisMap[`__id__${it.id}`] || "").trim();
+      const explicitItemJenis = idOverride || (it.jenisBarang || "").trim();
+      if (explicitItemJenis && explicitItemJenis !== "-") {
+        const expKey = explicitItemJenis.toLowerCase();
+        if (!coveredKeys.has(expKey)) {
+          effectiveSlots.push({
+            namaBarang: explicitItemJenis,
+            originalName: explicitItemJenis,
+            isCustom: true,
+          });
+          coveredKeys.add(expKey);
+        }
+      }
+
       const rawName = normalizeItemTypo((it.namaBarang || "").trim());
       if (!rawName || rawName === "-") return;
 
@@ -895,14 +909,27 @@ export default function Home() {
       const ruang = (it.ruangan || "").trim();
       if (!rawName || rawName === "-") return it;
 
-      const explicitJenis =
-        (it.jenisBarang || "").trim() ||
-        (namaToJenisMap[rawName.toLowerCase()] || "").trim();
+      const idOverrideKey = `__id__${it.id}`;
+      const hasIdOverride = Object.prototype.hasOwnProperty.call(namaToJenisMap, idOverrideKey);
+      const explicitJenis = hasIdOverride
+        ? (namaToJenisMap[idOverrideKey] || "").trim()
+        : (it.jenisBarang || "").trim() ||
+          (namaToJenisMap[rawName.toLowerCase()] || "").trim();
       const matchCandidate = explicitJenis || rawName;
 
-      let matchedIdx = sortedSlotIndices.find((idx) =>
-        matchesJenisBarang(matchCandidate, effectiveSlots[idx].namaBarang)
+      // Prioritaskan exact match terlebih dahulu agar jenis pendek (mis. "TV") tidak tertimpa jenis lain (mis. "CCTV")
+      const candidateLower = matchCandidate.toLowerCase();
+      const exactIdx = effectiveSlots.findIndex(
+        (slot) =>
+          slot.namaBarang.trim().toLowerCase() === candidateLower ||
+          slot.originalName.trim().toLowerCase() === candidateLower
       );
+      let matchedIdx: number | undefined = exactIdx !== -1 ? exactIdx : undefined;
+      if (matchedIdx === undefined) {
+        matchedIdx = sortedSlotIndices.find((idx) =>
+          matchesJenisBarang(matchCandidate, effectiveSlots[idx].namaBarang)
+        );
+      }
       if (matchedIdx === undefined) {
         matchedIdx = sortedSlotIndices.find((idx) =>
           matchesJenisBarang(matchCandidate, effectiveSlots[idx].originalName)
@@ -941,7 +968,7 @@ export default function Home() {
 
         return {
           ...it,
-          jenisBarang: it.jenisBarang || effectiveSlots[matchedIdx].namaBarang,
+          jenisBarang: effectiveSlots[matchedIdx].namaBarang,
           namaBarang: normalizeItemTypo(it.namaBarang || ""),
           kodeBarang: formattedKode,
           kodeBarcode: formattedKode,
@@ -2442,6 +2469,28 @@ export default function Home() {
 
   // CRUD: Update Inventory
   const handleSaveEditInventory = async (id: number, data: Partial<InventoryItem>) => {
+    if (data.jenisBarang !== undefined) {
+      const idKey = `__id__${id}`;
+      const nameKey = (data.namaBarang || "").trim().toLowerCase();
+      const val = (data.jenisBarang || "").trim();
+      setNamaToJenisMap((prev) => {
+        const next = { ...prev };
+        if (val) {
+          next[idKey] = val;
+        } else {
+          delete next[idKey];
+        }
+        if (nameKey && next[nameKey]) {
+          delete next[nameKey];
+        }
+        try {
+          localStorage.setItem(getDivisiStorageKey("dpsa_nama_to_jenis_map", activeDivisi), JSON.stringify(next));
+        } catch {
+          // ignore
+        }
+        return next;
+      });
+    }
     const updated = await updateInventoryItem(id, data, activeDivisi);
     setInventory((prev) => prev.map((item) => (item.id === id ? updated : item)));
     showToast("Data Inventory berhasil diperbarui di database!");
@@ -2931,6 +2980,7 @@ export default function Home() {
           masterLokasi={fixAssetMasterLocations}
           masterInventoryLokasi={inventoryMasterLocations}
           existingFixAssetJenisNames={masterFixAssetJenis}
+          existingItemNames={masterNamaBarang}
           existingRooms={Array.from(
             new Set([
               ...inventory.map((i) => (i.ruangan || "").trim()).filter((r) => Boolean(r) && r !== "-"),
@@ -2940,15 +2990,16 @@ export default function Home() {
           )}
           existingOwners={Array.from(
             new Set([
-              ...(isDpsaDivisi(activeDivisi) || isAllDivisiValue(activeDivisi)
-                ? ["DPSA", "DPM", "Pak Boyke"]
-                : [activeDivisi]),
-              ...inventory.map((i) => (i.pemilik || getInventoryPemilik(i) || "").trim()).filter(Boolean),
+              ...fixAssets.map((f) => (f.pemilik || "").trim()).filter((p) => Boolean(p) && p !== "-"),
+              ...inventory
+                .map((i) => (i.pemilik || getInventoryPemilik(i) || "").trim())
+                .filter((p) => Boolean(p) && p !== "-"),
             ])
           )}
           onAddMasterFixAssetType={handleAddMasterFixAssetType}
           onAddMasterFixAssetJenis={handleAddMasterFixAssetJenis}
           onAddMasterFixAssetLokasi={handleAddMasterFixAssetLokasi}
+          onAddMasterNamaBarang={handleAddMasterNamaBarang}
           onClose={() => {
             setEditModalOpen(false);
             setItemToEdit(null);

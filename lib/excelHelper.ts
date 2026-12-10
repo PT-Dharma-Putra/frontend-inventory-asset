@@ -1481,15 +1481,27 @@ export async function parseInventoryExcel(
     !hasPemilikanColumn &&
     !nextRow.some((c) => isLikelyAssetCode(String(c))) &&
     nextRowClean.filter(Boolean).length <= 5 &&
-    nextRowClean.some((k) => ["dpsa", "dpm", "pakboyke", "boyke", "ybd"].includes(k));
+    nextRowClean.some(
+      (k) =>
+        k === "dpsa" ||
+        k === "ptdpsa" ||
+        k === "dpm" ||
+        k === "ptdpm" ||
+        k === "pakboyke" ||
+        k === "boyke" ||
+        k === "ybd"
+    );
 
   const dataStartRow = isNextRowSubHeader ? headerRowIdx + 2 : headerRowIdx + 1;
 
   // Build effective column keys supporting both the unified (Total Harga Perolehan + PEMILIKAN) format
-  // and legacy 3-subcolumn (DPSA | DPM | PAK BOYKE) format
+  // and legacy 3-subcolumn (DPSA / PT DPSA | DPM / PT DPM | PAK BOYKE) format
   const colCount = Math.max(mainHeader.length, nextRow.length);
   const colKeys: string[] = [];
   let totalHargaStartCol = -1;
+  let dpsaHeaderLabel = "DPSA";
+  let dpmHeaderLabel = "DPM";
+  let boykeHeaderLabel = "Pak Boyke";
 
   for (let c = 0; c < colCount; c++) {
     const h1 = String(mainHeader[c] || "").trim();
@@ -1502,12 +1514,15 @@ export async function parseInventoryExcel(
     }
 
     if (isNextRowSubHeader) {
-      if (k2 === "dpsa" || k2.includes("alokasidpsa")) {
+      if (k2 === "dpsa" || k2 === "ptdpsa" || k2.includes("alokasidpsa")) {
         colKeys[c] = "dpsa";
-      } else if (k2 === "dpm" || k2.includes("alokasidpm")) {
+        if (h2) dpsaHeaderLabel = h2;
+      } else if (k2 === "dpm" || k2 === "ptdpm" || k2.includes("alokasidpm")) {
         colKeys[c] = "dpm";
+        if (h2) dpmHeaderLabel = h2;
       } else if (k2.includes("boyke") || k2 === "ybd") {
         colKeys[c] = "pakboyke";
+        if (h2) boykeHeaderLabel = h2;
       } else if (totalHargaStartCol !== -1 && c === totalHargaStartCol && !k2) {
         colKeys[c] = "dpsa";
       } else if (totalHargaStartCol !== -1 && c === totalHargaStartCol + 1 && !k1 && !k2) {
@@ -1805,19 +1820,19 @@ export async function parseInventoryExcel(
     let dpm = parseNumber(getVal("dpm", "totaldpm", "alokasidpm"));
     let pakBoyke = parseNumber(getVal("pakboyke", "boyke", "alokasiboyke", "ybd"));
 
-    // Resolve Pemilik / Pemilikan
+    // Resolve Pemilik / Pemilikan (preserving exact Excel value or subheader name, including PT / CV)
     const rawPemilik = String(getVal("pemilikan", "pemilik", "kepemilikan", "owner", "alokasi") || "").trim();
     const rawKodeUpper = rawKode.toUpperCase();
-    let pemilik = "DPSA";
+    let pemilik = dpsaHeaderLabel;
 
     if (rawPemilik && rawPemilik !== "-") {
       const pUpper = rawPemilik.toUpperCase();
       if (pUpper === "YBD") pemilik = "Pak Boyke";
       else pemilik = rawPemilik;
     } else if (dpm > 0 || rawKodeUpper.includes("/DPM/") || rawKodeUpper.includes("/DPM-")) {
-      pemilik = "DPM";
+      pemilik = dpmHeaderLabel;
     } else if (pakBoyke > 0 || rawKodeUpper.includes("/YBD/") || rawKodeUpper.includes("/YBD-") || rawKodeUpper.includes("BOYKE")) {
-      pemilik = "Pak Boyke";
+      pemilik = boykeHeaderLabel;
     }
 
     // Track sequence per (ruangan, jenisBarang) and format Kode Barang:
