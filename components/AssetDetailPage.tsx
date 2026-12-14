@@ -172,8 +172,10 @@ export const AssetDetailPage: React.FC<AssetDetailPageProps> = ({
             />
             <div className="flex flex-col text-left">
               <span className="text-[#0f3460] font-black text-lg sm:text-2xl leading-none tracking-wide">
-                {itemDivisi && itemDivisi.toUpperCase() !== "DPSA"
-                  ? `PT DPSA - ${itemDivisi.toUpperCase()}`
+                {itemPemilikan && itemPemilikan !== "-"
+                  ? itemPemilikan
+                  : itemDivisi && itemDivisi.toUpperCase() !== "DPSA"
+                  ? itemDivisi
                   : "PT DPSA"}
               </span>
               <span className="text-[#1a73e8] text-[10px] sm:text-xs font-semibold tracking-wider mt-0.5">
