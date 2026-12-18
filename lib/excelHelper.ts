@@ -1470,32 +1470,46 @@ export async function parseInventoryExcel(
     }
   }
 
-  // Check if headerRowIdx + 1 is the sub-header row (only when it does NOT contain an asset code and mainHeader doesn't already have PEMILIKAN)
+  // Check if headerRowIdx + 1 is the sub-header row (only when it does NOT contain an asset code)
+  const isDpsaSubKey = (k: string) =>
+    k === "dpsa" ||
+    k === "ptdpsa" ||
+    k === "cvdpsa" ||
+    k.includes("alokasidpsa") ||
+    k.includes("totaldpsa") ||
+    /^(pt|cv|ud|pd|fa)?dpsa$/.test(k);
+  const isDpmSubKey = (k: string) =>
+    k === "dpm" ||
+    k === "ptdpm" ||
+    k === "cvdpm" ||
+    k.includes("alokasidpm") ||
+    k.includes("totaldpm") ||
+    /^(pt|cv|ud|pd|fa)?dpm$/.test(k);
+  const isBoykeSubKey = (k: string) =>
+    k === "pakboyke" ||
+    k === "boyke" ||
+    k === "ybd" ||
+    k.includes("alokasiboyke") ||
+    k.includes("boyke");
+
   const mainHeader = rows2D[headerRowIdx] || [];
   const mainHeaderClean = mainHeader.map((c) => cleanKey(String(c)));
   const hasPemilikanColumn = mainHeaderClean.some((k) => k.includes("pemilik") || k.includes("kepemilikan"));
 
   const nextRow = rows2D[headerRowIdx + 1] || [];
   const nextRowClean = nextRow.map((c) => cleanKey(String(c)));
+  const subHeaderMatchCount = nextRowClean.filter(
+    (k) => isDpsaSubKey(k) || isDpmSubKey(k) || isBoykeSubKey(k)
+  ).length;
   const isNextRowSubHeader =
-    !hasPemilikanColumn &&
     !nextRow.some((c) => isLikelyAssetCode(String(c))) &&
     nextRowClean.filter(Boolean).length <= 5 &&
-    nextRowClean.some(
-      (k) =>
-        k === "dpsa" ||
-        k === "ptdpsa" ||
-        k === "dpm" ||
-        k === "ptdpm" ||
-        k === "pakboyke" ||
-        k === "boyke" ||
-        k === "ybd"
-    );
+    (hasPemilikanColumn ? subHeaderMatchCount >= 2 : subHeaderMatchCount >= 1);
 
   const dataStartRow = isNextRowSubHeader ? headerRowIdx + 2 : headerRowIdx + 1;
 
   // Build effective column keys supporting both the unified (Total Harga Perolehan + PEMILIKAN) format
-  // and legacy 3-subcolumn (DPSA / PT DPSA | DPM / PT DPM | PAK BOYKE) format
+  // and legacy 3-subcolumn (DPSA / PT DPSA | DPM / CV DPM | PAK BOYKE) format
   const colCount = Math.max(mainHeader.length, nextRow.length);
   const colKeys: string[] = [];
   let totalHargaStartCol = -1;
@@ -1514,13 +1528,13 @@ export async function parseInventoryExcel(
     }
 
     if (isNextRowSubHeader) {
-      if (k2 === "dpsa" || k2 === "ptdpsa" || k2.includes("alokasidpsa")) {
+      if (isDpsaSubKey(k2)) {
         colKeys[c] = "dpsa";
         if (h2) dpsaHeaderLabel = h2;
-      } else if (k2 === "dpm" || k2 === "ptdpm" || k2.includes("alokasidpm")) {
+      } else if (isDpmSubKey(k2)) {
         colKeys[c] = "dpm";
         if (h2) dpmHeaderLabel = h2;
-      } else if (k2.includes("boyke") || k2 === "ybd") {
+      } else if (isBoykeSubKey(k2)) {
         colKeys[c] = "pakboyke";
         if (h2) boykeHeaderLabel = h2;
       } else if (totalHargaStartCol !== -1 && c === totalHargaStartCol && !k2) {
@@ -1547,6 +1561,15 @@ export async function parseInventoryExcel(
         colKeys[c] = "hargasatuan";
       } else if (k1.includes("pemilik") || k1.includes("kepemilikan")) {
         colKeys[c] = "pemilikan";
+      } else if (isDpsaSubKey(k1)) {
+        colKeys[c] = "dpsa";
+        if (h1) dpsaHeaderLabel = h1;
+      } else if (isDpmSubKey(k1)) {
+        colKeys[c] = "dpm";
+        if (h1) dpmHeaderLabel = h1;
+      } else if (isBoykeSubKey(k1)) {
+        colKeys[c] = "pakboyke";
+        if (h1) boykeHeaderLabel = h1;
       } else if (
         k1.includes("ruang") ||
         k1.includes("lokasi") ||
