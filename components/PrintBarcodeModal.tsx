@@ -490,7 +490,7 @@ export const PrintBarcodeModal: React.FC<PrintBarcodeModalProps> = ({
               <strong>Tampilkan Semua Barang</strong> untuk memilih barang.
             </div>
           ) : (
-            <div className="flex flex-wrap gap-4 justify-start print-barcode-grid">
+            <div className="print-barcode-grid flex flex-wrap justify-start gap-4">
               {items.map((it) => {
                 const isSelected = selectedIds.has(it.id)
                 const isVisibleInFilter = filteredItems.some(
@@ -514,13 +514,39 @@ export const PrintBarcodeModal: React.FC<PrintBarcodeModalProps> = ({
                   ownerUpper.includes("DPSA") ||
                   ownerUpper.includes("DHARMA PUTRA")
 
-                const cardThemeClass = isBoyke
-                  ? "bg-[#ffebd2] border-[#f5bb82]"
-                  : isDpm
-                    ? "bg-[#ffe4ef] border-[#f4a6c8]"
-                    : isDpsa
-                      ? "bg-[#dff0ff] border-[#93c5fd]"
-                      : "bg-[#ede9fe] border-[#c4b5fd]"
+                const cardThemeClass = isFix
+                  ? (() => {
+                      const hasDpsaOwner = items.some((x) => {
+                        const o = (getFixAssetPemilik(x as FixAssetItem) || "DPSA").trim().toUpperCase()
+                        return o.includes("DPSA") || o.includes("DHARMA PUTRA")
+                      })
+                      const isPrimaryFixOwner = hasDpsaOwner
+                        ? isDpsa
+                        : ownerUpper === (getFixAssetPemilik(items[0] as FixAssetItem) || "DPSA").trim().toUpperCase()
+
+                      if (isPrimaryFixOwner) {
+                        return "bg-white border-slate-300"
+                      }
+
+                      const monoPalette = [
+                        "bg-zinc-200 border-zinc-400",
+                        "bg-neutral-300 border-neutral-500",
+                        "bg-stone-200 border-stone-500",
+                        "bg-slate-300 border-slate-500",
+                        "bg-zinc-300 border-zinc-600",
+                      ]
+                      if (isDpm) return monoPalette[0]
+                      if (isBoyke) return monoPalette[1]
+                      const ownerHash = Array.from(ownerUpper).reduce((acc, ch) => acc + ch.charCodeAt(0), 0)
+                      return monoPalette[2 + (ownerHash % (monoPalette.length - 2))]
+                    })()
+                  : isBoyke
+                    ? "bg-[#ffebd2] border-[#f5bb82]"
+                    : isDpm
+                      ? "bg-[#ffe4ef] border-[#f4a6c8]"
+                      : isDpsa
+                        ? "bg-[#dff0ff] border-[#93c5fd]"
+                        : "bg-[#ede9fe] border-[#c4b5fd]"
 
                 const displayOwnerTitle = ownerLabel || "DPSA"
                 const isLongOwnerTitle = displayOwnerTitle.length > 18
@@ -541,19 +567,19 @@ export const PrintBarcodeModal: React.FC<PrintBarcodeModalProps> = ({
                   code.length > 34
                     ? "text-[6.5px] leading-tight break-all"
                     : code.length > 26
-                    ? "text-[7.2px] leading-tight whitespace-nowrap"
-                    : "text-[8px] leading-tight whitespace-nowrap";
+                      ? "text-[7.2px] leading-tight whitespace-nowrap"
+                      : "text-[8px] leading-tight whitespace-nowrap"
 
                 return (
                   <div
                     key={it.id}
                     onClick={() => toggleItem(it.id)}
-                    className={`relative ${cardThemeClass} w-[5cm] h-[5cm] shrink-0 box-border px-[2.5mm] pt-[2.5mm] pb-[2mm] rounded-[14px] border-2 transition-all flex flex-col items-center justify-between text-center cursor-pointer select-none overflow-hidden print-label-card print-barcode-card-5cm ${
+                    className={`relative ${cardThemeClass} print-label-card print-barcode-card-5cm box-border flex h-[5cm] w-[5cm] shrink-0 cursor-pointer flex-col items-center justify-between overflow-hidden rounded-[14px] border-2 px-[2.5mm] pt-[2.5mm] pb-[2mm] text-center transition-all select-none ${
                       !isVisibleInFilter ? "hidden" : ""
                     } ${
                       isSelected
-                        ? "ring-2 ring-slate-900/15 shadow-sm print:ring-0 print:shadow-none"
-                        : "opacity-45 hover:opacity-80 no-print"
+                        ? "shadow-sm ring-2 ring-slate-900/15 print:shadow-none print:ring-0"
+                        : "no-print opacity-45 hover:opacity-80"
                     }`}
                   >
                     {/* Top-Left Logo (Shown for DPSA / DPM cards just like reference image) */}
@@ -575,24 +601,25 @@ export const PrintBarcodeModal: React.FC<PrintBarcodeModalProps> = ({
                           getDivisiCompanyImage(itemDiv) ||
                           "/logo-dpsa.png"
 
-                      return (
-                        <div className="absolute top-[2.5mm] left-[2.5mm]">
-                          <img
-                            src={logoSrc}
-                            alt="Logo"
-                            className="w-[5.5mm] h-[5.5mm] object-contain"
-                            onError={(e) => {
-                              (e.target as HTMLImageElement).src = "/logo-dpsa.png";
-                            }}
-                          />
-                        </div>
-                      );
-                    })()}
+                        return (
+                          <div className="absolute top-[2.5mm] left-[2.5mm]">
+                            <img
+                              src={logoSrc}
+                              alt="Logo"
+                              className="h-[5.5mm] w-[5.5mm] object-contain"
+                              onError={(e) => {
+                                ;(e.target as HTMLImageElement).src =
+                                  "/logo-dpsa.png"
+                              }}
+                            />
+                          </div>
+                        )
+                      })()}
 
                     {/* Selection Indicator Badge (Hidden when printing) */}
-                    <div className="absolute top-[2.5mm] right-[2.5mm] no-print">
+                    <div className="no-print absolute top-[2.5mm] right-[2.5mm]">
                       <div
-                        className={`w-[18px] h-[18px] rounded-md flex items-center justify-center border transition-colors ${
+                        className={`flex h-[18px] w-[18px] items-center justify-center rounded-md border transition-colors ${
                           isSelected
                             ? isFix
                               ? "border-blue-600 bg-blue-600 text-white"
@@ -600,30 +627,35 @@ export const PrintBarcodeModal: React.FC<PrintBarcodeModalProps> = ({
                             : "border-slate-300 bg-white/80 text-transparent"
                         }`}
                       >
-                        <Check className="w-3 h-3 stroke-[3]" />
+                        <Check className="h-3 w-3 stroke-[3]" />
                       </div>
                     </div>
 
                     {/* Top Header: Owner Title & Category Subtitle */}
-                    <div className="w-full px-[6.5mm] flex flex-col items-center justify-center shrink-0">
+                    <div className="flex w-full shrink-0 flex-col items-center justify-center px-[6.5mm]">
                       <h5
-                        className={`font-extrabold text-slate-800 tracking-wide uppercase max-w-full ${ownerTitleSizeClass}`}
+                        className={`max-w-full font-extrabold tracking-wide text-slate-800 uppercase ${ownerTitleSizeClass}`}
                       >
                         {displayOwnerTitle}
                       </h5>
-                      <span className="text-[8.5px] font-medium text-slate-600 leading-tight mt-[0.5mm]">
+                      <span className="mt-[0.5mm] text-[8.5px] leading-tight font-medium text-slate-600">
                         {isFix ? "Fix Asset" : "Inventory"}
                       </span>
                     </div>
 
                     {/* Real QR Code inside White Rounded Card */}
-                    <div className="p-[1.8mm] bg-white rounded-[10px] shadow-xs flex items-center justify-center shrink-0">
-                      <QrCodeSvg value={getQrValueForItem(code)} className={qrSizeClass} />
+                    <div className="flex shrink-0 items-center justify-center rounded-[10px] bg-white p-[1.8mm] shadow-xs">
+                      <QrCodeSvg
+                        value={getQrValueForItem(code)}
+                        className={qrSizeClass}
+                      />
                     </div>
 
                     {/* Bottom Asset Code */}
-                    <div className="w-full flex flex-col items-center justify-center shrink-0">
-                      <span className={`font-mono font-bold text-slate-800 tracking-tight max-w-full ${codeTextSizeClass}`}>
+                    <div className="flex w-full shrink-0 flex-col items-center justify-center">
+                      <span
+                        className={`max-w-full font-mono font-bold tracking-tight text-slate-800 ${codeTextSizeClass}`}
+                      >
                         {code}
                       </span>
                     </div>
@@ -639,7 +671,9 @@ export const PrintBarcodeModal: React.FC<PrintBarcodeModalProps> = ({
           <span className="text-xs text-slate-500">
             Menampilkan <strong>{filteredItems.length}</strong> kartu di layar •{" "}
             <strong>{selectedCount}</strong> siap dicetak •{" "}
-            <strong className="text-slate-700">Ukuran 5 × 5 cm (4 kolom)</strong>
+            <strong className="text-slate-700">
+              Ukuran 5 × 5 cm (4 kolom)
+            </strong>
           </span>
           <div className="flex items-center gap-2.5">
             <button

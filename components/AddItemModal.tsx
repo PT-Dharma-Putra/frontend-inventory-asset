@@ -340,13 +340,14 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
     : jenisBarang.trim();
 
   const [namaBarang, setNamaBarang] = useState(defaultNamaBarang);
-  const [tipeUkuran, setTipeUkuran] = useState("");
+  const [tipeUkuranList, setTipeUkuranList] = useState<string[]>([""]);
   const [satuan, setSatuan] = useState("Unit");
   const [jumlah, setJumlah] = useState("1");
-  const [tahun, setTahun] = useState("2026");
-  const [kondisi, setKondisi] = useState("Baik");
-  const [isCustomKondisi, setIsCustomKondisi] = useState(false);
-  const [customKondisi, setCustomKondisi] = useState("");
+  const [tahunList, setTahunList] = useState<string[]>(["2026"]);
+  const [kondisiList, setKondisiList] = useState<
+    { value: string; isCustom: boolean; customValue: string }[]
+  >([{ value: "Baik", isCustom: false, customValue: "" }]);
+  const tahun = tahunList.map((t) => t.trim()).filter(Boolean).join("\n");
   const [hargaSatuan, setHargaSatuan] = useState("");
   const [hargaSatuanList, setHargaSatuanList] = useState<string[]>([""]);
   const [totalHargaPerolehan, setTotalHargaPerolehan] = useState("");
@@ -592,7 +593,19 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
         onAddMasterInventoryLokasi?.(getRoomAbbreviation(finalRuangan), finalRuangan);
       }
       const finalPemilik = (isCustomOwner ? customPemilik : pemilik).trim() || "DPSA";
-      const finalKondisi = (isCustomKondisi ? customKondisi.trim() : kondisi) || "Baik";
+      const finalTipeUkuran = tipeUkuranList
+        .map((t) => t.trim())
+        .filter(Boolean)
+        .join("\n");
+      const finalTahun = tahunList
+        .map((t) => t.trim())
+        .filter(Boolean)
+        .join("\n");
+      const finalKondisi =
+        kondisiList
+          .map((k) => (k.isCustom ? k.customValue.trim() : k.value.trim()) || "Baik")
+          .filter(Boolean)
+          .join("\n") || "Baik";
       const validPrices = hargaSatuanList.map(parsePriceInput).filter((n) => n > 0);
       const sumHarga = validPrices.reduce((acc, n) => acc + n, 0);
       const harga = sumHarga > 0 ? sumHarga : Number(hargaSatuan) || 0;
@@ -615,10 +628,10 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
         jenisBarang: finalJenis,
         kodeBarang: genCode,
         namaBarang: trimmedNama,
-        tipeUkuran: tipeUkuran || "-",
+        tipeUkuran: finalTipeUkuran || "-",
         satuan,
         jumlah: qty,
-        tahunPerolehan: tahun,
+        tahunPerolehan: finalTahun || "-",
         kondisi: finalKondisi,
         hargaSatuan: harga,
         hargaSatuanText,
@@ -1129,16 +1142,68 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-600 uppercase mb-1">
-                    Tipe / Ukuran
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="Contoh: 1,20*0,40*2,00"
-                    value={tipeUkuran}
-                    onChange={(e) => setTipeUkuran(e.target.value)}
-                    className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl"
-                  />
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-xs font-bold text-slate-600 uppercase">
+                      Tipe / Ukuran
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setTipeUkuranList((prev) => [...prev, ""])}
+                      className="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-600 hover:text-emerald-700 cursor-pointer"
+                      title="Tambah baris tipe / ukuran (misal Monitor, CPU, UPS)"
+                    >
+                      <Plus className="w-3 h-3" />
+                      <span>Tambah</span>
+                    </button>
+                  </div>
+                  <div className="space-y-1.5">
+                    {tipeUkuranList.map((val, idx) => (
+                      <div key={idx} className="flex items-center gap-1">
+                        <input
+                          type="text"
+                          placeholder={
+                            tipeUkuranList.length > 1
+                              ? `Baris ke-${idx + 1} (misal: CPU: DST)`
+                              : "Contoh: 1,20*0,40*2,00"
+                          }
+                          value={val}
+                          onChange={(e) => {
+                            const raw = e.target.value;
+                            if (raw.includes("\n")) {
+                              const lines = raw
+                                .split(/\r?\n/)
+                                .map((l) => l.trim())
+                                .filter(Boolean);
+                              if (lines.length > 1) {
+                                setTipeUkuranList([
+                                  ...tipeUkuranList.slice(0, idx),
+                                  ...lines,
+                                  ...tipeUkuranList.slice(idx + 1),
+                                ]);
+                                return;
+                              }
+                            }
+                            setTipeUkuranList(
+                              tipeUkuranList.map((item, i) => (i === idx ? raw : item))
+                            );
+                          }}
+                          className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl"
+                        />
+                        {tipeUkuranList.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setTipeUkuranList(tipeUkuranList.filter((_, i) => i !== idx))
+                            }
+                            className="p-1.5 text-slate-400 hover:text-red-500 rounded-lg hover:bg-red-50 transition-colors cursor-pointer shrink-0"
+                            title="Hapus baris tipe / ukuran ini"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
                 </div>
 
                 <div>
@@ -1174,49 +1239,144 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-600 uppercase mb-1">
-                    Tahun
-                  </label>
-                  <input
-                    type="text"
-                    value={tahun}
-                    onChange={(e) => setTahun(e.target.value)}
-                    className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl"
-                  />
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-xs font-bold text-slate-600 uppercase">
+                      Tahun
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setTahunList((prev) => [...prev, "2026"])}
+                      className="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-600 hover:text-emerald-700 cursor-pointer"
+                      title="Tambah baris tahun perolehan"
+                    >
+                      <Plus className="w-3 h-3" />
+                      <span>Tambah</span>
+                    </button>
+                  </div>
+                  <div className="space-y-1.5">
+                    {tahunList.map((val, idx) => (
+                      <div key={idx} className="flex items-center gap-1">
+                        <input
+                          type="text"
+                          placeholder={
+                            tahunList.length > 1 ? `Tahun ke-${idx + 1}` : "2026"
+                          }
+                          value={val}
+                          onChange={(e) => {
+                            const raw = e.target.value;
+                            if (raw.includes("\n")) {
+                              const lines = raw
+                                .split(/\r?\n/)
+                                .map((l) => l.trim())
+                                .filter(Boolean);
+                              if (lines.length > 1) {
+                                setTahunList([
+                                  ...tahunList.slice(0, idx),
+                                  ...lines,
+                                  ...tahunList.slice(idx + 1),
+                                ]);
+                                return;
+                              }
+                            }
+                            setTahunList(
+                              tahunList.map((item, i) => (i === idx ? raw : item))
+                            );
+                          }}
+                          className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl"
+                        />
+                        {tahunList.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setTahunList(tahunList.filter((_, i) => i !== idx))
+                            }
+                            className="p-1.5 text-slate-400 hover:text-red-500 rounded-lg hover:bg-red-50 transition-colors cursor-pointer shrink-0"
+                            title="Hapus baris tahun ini"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-600 uppercase mb-1">
-                    Kondisi
-                  </label>
-                  <select
-                    value={isCustomKondisi ? "__NEW_KONDISI__" : kondisi}
-                    onChange={(e) => {
-                      if (e.target.value === "__NEW_KONDISI__") {
-                        setIsCustomKondisi(true);
-                      } else {
-                        setIsCustomKondisi(false);
-                        setKondisi(e.target.value);
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-xs font-bold text-slate-600 uppercase">
+                      Kondisi
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setKondisiList((prev) => [
+                          ...prev,
+                          { value: "Baik", isCustom: false, customValue: "" },
+                        ])
                       }
-                    }}
-                    className="w-full pl-3.5 pr-9 py-2 text-sm border border-slate-200 rounded-xl bg-white hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 font-medium text-slate-800 shadow-2xs transition-all cursor-pointer"
-                  >
-                    <option value="Baik">Baik</option>
-                    <option value="Rusak Ringan">Rusak Ringan</option>
-                    <option value="Rusak Berat">Rusak Berat</option>
-                    <option value="__NEW_KONDISI__">+ Kondisi Lainnya / Baru...</option>
-                  </select>
-                  {isCustomKondisi && (
-                    <div className="mt-2">
-                      <input
-                        type="text"
-                        placeholder="Ketik kondisi baru..."
-                        value={customKondisi}
-                        onChange={(e) => setCustomKondisi(e.target.value)}
-                        className="w-full px-3 py-1.5 text-xs bg-white border border-emerald-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 font-medium"
-                      />
-                    </div>
-                  )}
+                      className="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-600 hover:text-emerald-700 cursor-pointer"
+                      title="Tambah baris kondisi"
+                    >
+                      <Plus className="w-3 h-3" />
+                      <span>Tambah</span>
+                    </button>
+                  </div>
+                  <div className="space-y-1.5">
+                    {kondisiList.map((item, idx) => (
+                      <div key={idx} className="space-y-1">
+                        <div className="flex items-center gap-1">
+                          <select
+                            value={item.isCustom ? "__NEW_KONDISI__" : item.value}
+                            onChange={(e) => {
+                              const nextVal = e.target.value;
+                              setKondisiList(
+                                kondisiList.map((row, i) =>
+                                  i === idx
+                                    ? nextVal === "__NEW_KONDISI__"
+                                      ? { ...row, isCustom: true }
+                                      : { ...row, isCustom: false, value: nextVal }
+                                    : row
+                                )
+                              );
+                            }}
+                            className="w-full pl-3.5 pr-9 py-2 text-sm border border-slate-200 rounded-xl bg-white hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 font-medium text-slate-800 shadow-2xs transition-all cursor-pointer"
+                          >
+                            <option value="Baik">Baik</option>
+                            <option value="Rusak Ringan">Rusak Ringan</option>
+                            <option value="Rusak Berat">Rusak Berat</option>
+                            <option value="__NEW_KONDISI__">+ Kondisi Lainnya / Baru...</option>
+                          </select>
+                          {kondisiList.length > 1 && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setKondisiList(kondisiList.filter((_, i) => i !== idx))
+                              }
+                              className="p-1.5 text-slate-400 hover:text-red-500 rounded-lg hover:bg-red-50 transition-colors cursor-pointer shrink-0"
+                              title="Hapus baris kondisi ini"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+                        {item.isCustom && (
+                          <input
+                            type="text"
+                            placeholder="Ketik kondisi baru..."
+                            value={item.customValue}
+                            onChange={(e) =>
+                              setKondisiList(
+                                kondisiList.map((row, i) =>
+                                  i === idx ? { ...row, customValue: e.target.value } : row
+                                )
+                              )
+                            }
+                            className="w-full px-3 py-1.5 text-xs bg-white border border-emerald-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 font-medium"
+                          />
+                        )}
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
 
