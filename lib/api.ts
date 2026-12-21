@@ -98,18 +98,226 @@ export interface InventoryItem {
   kodeBarcode: string;
 }
 
-// Empty state when backend is loading or disconnected (no dummy data)
+// Fallback initial data in case backend is loading
 export const fallbackOverview: OverviewData = {
-  totalFixAssetCount: 0,
-  totalFixAssetValue: 0,
+  totalFixAssetCount: 7,
+  totalFixAssetValue: 2815699220,
   totalInventoryCount: 0,
   totalInventoryValue: 0,
   allocationDPSA: 0,
   allocationDPM: 0,
   allocationPakBoyke: 0,
-  sheetsConnected: false,
+  sheetsConnected: true,
   lastSync: "-"
 };
+
+export const fallbackFixAssets: FixAssetItem[] = [
+  {
+    id: 1,
+    kodeAktiva: "FA/PO1/1/VII/DPSA/2021/P",
+    typeAktiva: "Bangunan",
+    namaAktivaTetap: "Ruko Purwokerto",
+    merk: "-",
+    spesifikasi: "-",
+    satuan: "Unit",
+    tglPerolehan: "01/07/21",
+    bulan: "JULI",
+    tahun: 2021,
+    qty: 1,
+    hargaPerolehan: 392886900,
+    totalPerolehan: 392886900,
+    nilaiSisa: 0,
+    umurThn: 20,
+    umurBln: 240,
+    depresiasi: 1637029,
+    akumulasiDepresiasi: 96584696,
+    nilaiBuku: 296302204,
+    tahunKe: 4,
+    bulanKe: 11,
+    hasilBln: 59,
+    penyusutanBln: 1637029,
+    fixAkumulasi: 96584696,
+    lokasi: "-",
+    keterangan: "-",
+    foto: "https://images.unsplash.com/photo-1541888946425-d0fbb186c5f7?auto=format&fit=crop&w=300&q=80"
+  },
+  {
+    id: 2,
+    kodeAktiva: "FA/PO2/2/VI/DPSA/2018/PM.1",
+    typeAktiva: "Peralatan Mesin",
+    namaAktivaTetap: "Mesin Felder",
+    merk: "Hammer",
+    spesifikasi: "K4 Perform Power 4Kw, Freq 50Hz Code Number: 8697",
+    satuan: "Unit",
+    tglPerolehan: "01/06/18",
+    bulan: "JUNI",
+    tahun: 2018,
+    qty: 1,
+    hargaPerolehan: 54474624,
+    totalPerolehan: 54474624,
+    nilaiSisa: 0,
+    umurThn: 8,
+    umurBln: 96,
+    depresiasi: 567444,
+    akumulasiDepresiasi: 54474624,
+    nilaiBuku: 0,
+    tahunKe: 8,
+    bulanKe: 0,
+    hasilBln: 96,
+    penyusutanBln: 567444,
+    fixAkumulasi: 54474624,
+    lokasi: "Produksi Mesin",
+    keterangan: "Dekat Ruang Maintenance",
+    foto: "https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=300&q=80"
+  },
+  {
+    id: 3,
+    kodeAktiva: "FA/PO2/2/VI/DPSA/2018/PM.2",
+    typeAktiva: "Peralatan Mesin",
+    namaAktivaTetap: "Mesin Felder",
+    merk: "Hammer",
+    spesifikasi: "K4 Perform Power 4Kw, Freq 50Hz Code Number: 8697",
+    satuan: "Unit",
+    tglPerolehan: "-",
+    bulan: "-",
+    tahun: 0,
+    qty: 1,
+    hargaPerolehan: 54474624,
+    totalPerolehan: 0,
+    nilaiSisa: 0,
+    umurThn: 4,
+    umurBln: 48,
+    depresiasi: 0,
+    akumulasiDepresiasi: 0,
+    nilaiBuku: 0,
+    tahunKe: 0,
+    bulanKe: 0,
+    hasilBln: 0,
+    penyusutanBln: 0,
+    fixAkumulasi: 0,
+    lokasi: "Produksi Mesin",
+    keterangan: "Dekat Ruang Maintenance",
+    foto: "https://images.unsplash.com/photo-1581092335397-9583fe92d232?auto=format&fit=crop&w=300&q=80"
+  },
+  {
+    id: 4,
+    kodeAktiva: "FA/PO2/3/I/DPSA/2019/PM",
+    typeAktiva: "Peralatan Mesin",
+    namaAktivaTetap: "Mesin CNC",
+    merk: "Biesse",
+    spesifikasi: "Rover Gold 1232 Power 17,1 Kw SN: 1000027499",
+    satuan: "Unit",
+    tglPerolehan: "01/01/19",
+    bulan: "JANUARI",
+    tahun: 2019,
+    qty: 1,
+    hargaPerolehan: 2159788072,
+    totalPerolehan: 2159788072,
+    nilaiSisa: 0,
+    umurThn: 8,
+    umurBln: 96,
+    depresiasi: 22497792,
+    akumulasiDepresiasi: 2002303525,
+    nilaiBuku: 157484547,
+    tahunKe: 7,
+    bulanKe: 5,
+    hasilBln: 89,
+    penyusutanBln: 22497792,
+    fixAkumulasi: 2002303525,
+    lokasi: "Produksi Mesin",
+    keterangan: "Sebelah Mesin Edging Jade 340",
+    foto: "https://images.unsplash.com/photo-1581092162384-8987c1d64718?auto=format&fit=crop&w=300&q=80"
+  },
+  {
+    id: 5,
+    kodeAktiva: "FA/PO2/5/I/DPSA/2021/PM",
+    typeAktiva: "Peralatan Mesin",
+    namaAktivaTetap: "Mesin Cool Press",
+    merk: "WEILI",
+    spesifikasi: "MH3248 K50 Power 3,7 Kw SN: 120516016",
+    satuan: "Unit",
+    tglPerolehan: "01/01/21",
+    bulan: "JANUARI",
+    tahun: 2021,
+    qty: 1,
+    hargaPerolehan: 71000000,
+    totalPerolehan: 71000000,
+    nilaiSisa: 0,
+    umurThn: 8,
+    umurBln: 96,
+    depresiasi: 739583,
+    akumulasiDepresiasi: 48072917,
+    nilaiBuku: 22927083,
+    tahunKe: 5,
+    bulanKe: 5,
+    hasilBln: 65,
+    penyusutanBln: 739583,
+    fixAkumulasi: 48072917,
+    lokasi: "Produksi Mesin",
+    keterangan: "Sebelah Mesin Glue Spreader",
+    foto: "https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=300&q=80"
+  },
+  {
+    id: 6,
+    kodeAktiva: "FA/PO2/8/XII/DPSA/2021/PM",
+    typeAktiva: "Peralatan Mesin",
+    namaAktivaTetap: "Dust Colector selco",
+    merk: "Rakitan",
+    spesifikasi: "-",
+    satuan: "Unit",
+    tglPerolehan: "01/12/21",
+    bulan: "DESEMBER",
+    tahun: 2021,
+    qty: 1,
+    hargaPerolehan: 44000000,
+    totalPerolehan: 44000000,
+    nilaiSisa: 0,
+    umurThn: 8,
+    umurBln: 96,
+    depresiasi: 458333,
+    akumulasiDepresiasi: 24750000,
+    nilaiBuku: 19250000,
+    tahunKe: 4,
+    bulanKe: 6,
+    hasilBln: 54,
+    penyusutanBln: 458333,
+    fixAkumulasi: 24750000,
+    lokasi: "Produksi Mesin",
+    keterangan: "-",
+    foto: "https://images.unsplash.com/photo-1504917599217-d4dc5ebe6122?auto=format&fit=crop&w=300&q=80"
+  },
+  {
+    id: 7,
+    kodeAktiva: "FA/PO2/9/IV/DPSA/2022/PM",
+    typeAktiva: "Peralatan Mesin",
+    namaAktivaTetap: "Stabilisator mesin",
+    merk: "Niwatori",
+    spesifikasi: "25kVA",
+    satuan: "Unit",
+    tglPerolehan: "01/04/22",
+    bulan: "APRIL",
+    tahun: 2022,
+    qty: 1,
+    hargaPerolehan: 39075000,
+    totalPerolehan: 39075000,
+    nilaiSisa: 0,
+    umurThn: 8,
+    umurBln: 96,
+    depresiasi: 407031,
+    akumulasiDepresiasi: 20351563,
+    nilaiBuku: 18723438,
+    tahunKe: 4,
+    bulanKe: 2,
+    hasilBln: 50,
+    penyusutanBln: 407031,
+    fixAkumulasi: 20351563,
+    lokasi: "Produksi Mesin",
+    keterangan: "-",
+    foto: "https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=300&q=80"
+  }
+];
+
+export const fallbackInventory: InventoryItem[] = [];
 
 export interface User {
   id: number;
@@ -637,116 +845,33 @@ export function extractItemDivisi(item: FixAssetItem | InventoryItem | null): st
   return "DPSA";
 }
 
-export interface MasterConfigPayload {
-  fixAssetMasterSlots?: { namaBarang: string; originalName: string }[];
-  fixAssetCustomJenis?: string[];
-  fixAssetNamaToJenisMap?: Record<string, string>;
-  fixAssetMasterCleared?: boolean;
-  fixAssetMasterTypes?: { id: number; kode: string; nama: string; isFixed: boolean }[];
-  fixAssetMasterLocations?: { id: number; kode: string; nama: string }[];
-  masterSlots?: { namaBarang: string; originalName: string }[];
-  customNamaBarang?: { ruangan: string; namaBarang: string }[];
-  namaToJenisMap?: Record<string, string>;
-  customRooms?: string[];
-  inventoryMasterLocations?: { id: number; kode: string; nama: string; isManualKode?: boolean }[];
-}
-
-export async function fetchMasterConfig(divisi?: string): Promise<{
-  ok: boolean;
-  exists: boolean;
-  divisiKey: string;
-  config: MasterConfigPayload | null;
-}> {
+export async function fetchOverview(divisi?: string): Promise<OverviewData> {
   const effectiveDivisi = getEffectiveActiveDivisi(divisi);
+  const emptyOverview: OverviewData = {
+    totalFixAssetCount: 0,
+    totalFixAssetValue: 0,
+    totalInventoryCount: 0,
+    totalInventoryValue: 0,
+    allocationDPSA: 0,
+    allocationDPM: 0,
+    allocationPakBoyke: 0,
+    sheetsConnected: true,
+    lastSync: '-',
+  };
+  const allowFallback = effectiveDivisi.toUpperCase() === 'DPSA' || isAllDivisiValue(effectiveDivisi);
   try {
     const res = await fetch(
-      `${API_BASE_URL}/master-config?divisi=${encodeURIComponent(effectiveDivisi)}`,
+      `${API_BASE_URL}/overview?divisi=${encodeURIComponent(effectiveDivisi)}`,
       {
         headers: buildApiHeaders(effectiveDivisi),
         cache: 'no-store',
       }
     );
-    if (!res.ok) return { ok: false, exists: false, divisiKey: 'DEFAULT', config: null };
-    const data = await res.json();
-    return {
-      ok: true,
-      exists: Boolean(data?.exists),
-      divisiKey: data?.divisiKey || 'DEFAULT',
-      config: data?.config || null,
-    };
+    if (!res.ok) return allowFallback ? fallbackOverview : emptyOverview;
+    return await res.json();
   } catch {
-    return { ok: false, exists: false, divisiKey: 'DEFAULT', config: null };
+    return allowFallback ? fallbackOverview : emptyOverview;
   }
-}
-
-export async function clearMasterConfigScopeApi(
-  divisi: string,
-  options: {
-    clearFixJenis?: boolean;
-    clearFixLokasi?: boolean;
-    clearInvJenis?: boolean;
-    clearInvLokasi?: boolean;
-  }
-): Promise<boolean> {
-  const effectiveDivisi = getEffectiveActiveDivisi(divisi);
-  const params = new URLSearchParams();
-  if (options.clearFixJenis) params.append('clearFixJenis', 'true');
-  if (options.clearFixLokasi) params.append('clearFixLokasi', 'true');
-  if (options.clearInvJenis) params.append('clearInvJenis', 'true');
-  if (options.clearInvLokasi) params.append('clearInvLokasi', 'true');
-  try {
-    const res = await fetch(`${API_BASE_URL}/master-config/clear?${params.toString()}`, {
-      method: 'DELETE',
-      headers: buildApiHeaders(effectiveDivisi),
-    });
-    return res.ok;
-  } catch {
-    return false;
-  }
-}
-
-export async function saveMasterConfig(
-  config: MasterConfigPayload,
-  divisi?: string
-): Promise<boolean> {
-  const effectiveDivisi = getEffectiveActiveDivisi(divisi);
-  try {
-    const res = await fetch(`${API_BASE_URL}/master-config`, {
-      method: 'PUT',
-      headers: buildApiHeaders(effectiveDivisi, true),
-      body: JSON.stringify({ divisi: effectiveDivisi, config }),
-    });
-    return res.ok;
-  } catch {
-    return false;
-  }
-}
-
-async function extractApiErrorMessage(res: Response, defaultMsg: string): Promise<string> {
-  try {
-    const body = await res.json();
-    if (body && typeof body.error === 'string' && body.error.trim()) {
-      return body.error.trim();
-    }
-  } catch {
-    // ignore non-JSON error body
-  }
-  return `${defaultMsg} (HTTP ${res.status})`;
-}
-
-export async function fetchOverview(divisi?: string): Promise<OverviewData> {
-  const effectiveDivisi = getEffectiveActiveDivisi(divisi);
-  const res = await fetch(
-    `${API_BASE_URL}/overview?divisi=${encodeURIComponent(effectiveDivisi)}`,
-    {
-      headers: buildApiHeaders(effectiveDivisi),
-      cache: 'no-store',
-    }
-  );
-  if (!res.ok) {
-    throw new Error(await extractApiErrorMessage(res, 'Gagal mengambil ringkasan data dari database'));
-  }
-  return await res.json();
 }
 
 export async function fetchFixAssets(
@@ -756,20 +881,35 @@ export async function fetchFixAssets(
   divisi?: string
 ): Promise<{ total: number; data: FixAssetItem[] }> {
   const effectiveDivisi = getEffectiveActiveDivisi(divisi);
-  const params = new URLSearchParams();
-  if (search) params.append('search', search);
-  if (month && month !== 'SEMUA') params.append('month', month);
-  if (year && year !== 'SEMUA') params.append('year', year);
-  params.append('divisi', effectiveDivisi);
+  try {
+    const params = new URLSearchParams();
+    if (search) params.append('search', search);
+    if (month && month !== 'SEMUA') params.append('month', month);
+    if (year && year !== 'SEMUA') params.append('year', year);
+    params.append('divisi', effectiveDivisi);
 
-  const res = await fetch(`${API_BASE_URL}/fix-assets?${params.toString()}`, {
-    headers: buildApiHeaders(effectiveDivisi),
-    cache: 'no-store',
-  });
-  if (!res.ok) {
-    throw new Error(await extractApiErrorMessage(res, 'Gagal mengambil data Fix Asset dari database'));
+    const res = await fetch(`${API_BASE_URL}/fix-assets?${params.toString()}`, {
+      headers: buildApiHeaders(effectiveDivisi),
+      cache: 'no-store',
+    });
+    if (!res.ok) throw new Error('fallback');
+    return await res.json();
+  } catch {
+    if (effectiveDivisi.toUpperCase() !== 'DPSA' && !isAllDivisiValue(effectiveDivisi)) {
+      return { total: 0, data: [] };
+    }
+    let filtered = [...fallbackFixAssets];
+    if (search) {
+      const q = search.toLowerCase();
+      filtered = filtered.filter(i => 
+        i.kodeAktiva.toLowerCase().includes(q) || 
+        i.namaAktivaTetap.toLowerCase().includes(q) ||
+        i.merk.toLowerCase().includes(q) ||
+        i.lokasi.toLowerCase().includes(q)
+      );
+    }
+    return { total: filtered.length, data: filtered };
   }
-  return await res.json();
 }
 
 export async function fetchInventory(
@@ -777,18 +917,34 @@ export async function fetchInventory(
   divisi?: string
 ): Promise<{ total: number; data: InventoryItem[] }> {
   const effectiveDivisi = getEffectiveActiveDivisi(divisi);
-  const params = new URLSearchParams();
-  if (search) params.append('search', search);
-  params.append('divisi', effectiveDivisi);
+  try {
+    const params = new URLSearchParams();
+    if (search) params.append('search', search);
+    params.append('divisi', effectiveDivisi);
 
-  const res = await fetch(`${API_BASE_URL}/inventory?${params.toString()}`, {
-    headers: buildApiHeaders(effectiveDivisi),
-    cache: 'no-store',
-  });
-  if (!res.ok) {
-    throw new Error(await extractApiErrorMessage(res, 'Gagal mengambil data Inventory dari database'));
+    const res = await fetch(`${API_BASE_URL}/inventory?${params.toString()}`, {
+      headers: buildApiHeaders(effectiveDivisi),
+      cache: 'no-store',
+    });
+    if (!res.ok) throw new Error('fallback');
+    return await res.json();
+  } catch {
+    if (effectiveDivisi.toUpperCase() !== 'DPSA' && !isAllDivisiValue(effectiveDivisi)) {
+      return { total: 0, data: [] };
+    }
+    let filtered = [...fallbackInventory];
+    if (search) {
+      const q = search.toLowerCase();
+      filtered = filtered.filter(i =>
+        (i.kodeBarang && i.kodeBarang.toLowerCase().includes(q)) ||
+        i.namaBarang.toLowerCase().includes(q) ||
+        i.tipeUkuran.toLowerCase().includes(q) ||
+        i.keterangan.toLowerCase().includes(q) ||
+        i.kodeBarcode.toLowerCase().includes(q)
+      );
+    }
+    return { total: filtered.length, data: filtered };
   }
-  return await res.json();
 }
 
 export async function createFixAsset(
@@ -870,14 +1026,9 @@ export async function deleteInventoryItem(
 }
 
 export async function clearAllInventory(
-  divisi?: string,
-  options?: { deleteJenisBarang?: boolean; deleteLokasi?: boolean }
+  divisi?: string
 ): Promise<{ success: boolean; message: string }> {
-  const params = new URLSearchParams();
-  if (options?.deleteJenisBarang) params.append('deleteJenisBarang', 'true');
-  if (options?.deleteLokasi) params.append('deleteLokasi', 'true');
-  const qs = params.toString();
-  const res = await fetch(`${API_BASE_URL}/inventory${qs ? `?${qs}` : ''}`, {
+  const res = await fetch(`${API_BASE_URL}/inventory`, {
     method: 'DELETE',
     headers: buildApiHeaders(divisi),
   });
@@ -886,14 +1037,9 @@ export async function clearAllInventory(
 }
 
 export async function clearAllFixAssets(
-  divisi?: string,
-  options?: { deleteJenisBarang?: boolean; deleteLokasi?: boolean }
+  divisi?: string
 ): Promise<{ success: boolean; message: string }> {
-  const params = new URLSearchParams();
-  if (options?.deleteJenisBarang) params.append('deleteJenisBarang', 'true');
-  if (options?.deleteLokasi) params.append('deleteLokasi', 'true');
-  const qs = params.toString();
-  const res = await fetch(`${API_BASE_URL}/fix-assets${qs ? `?${qs}` : ''}`, {
+  const res = await fetch(`${API_BASE_URL}/fix-assets`, {
     method: 'DELETE',
     headers: buildApiHeaders(divisi),
   });
@@ -2619,7 +2765,12 @@ export function generateLocationAbbreviation(locationName: string): string {
   return result || "-";
 }
 
-export const DEFAULT_FIX_ASSET_LOCATIONS: { id: number; kode: string; nama: string }[] = [];
+export const DEFAULT_FIX_ASSET_LOCATIONS: { id: number; kode: string; nama: string }[] = [
+  { id: 1, kode: "PM", nama: "Produksi Mesin" },
+  { id: 2, kode: "PWKT", nama: "Purwokerto" },
+  { id: 3, kode: "STD", nama: "Studio" },
+  { id: 4, kode: "KTR", nama: "Kantor" },
+];
 
 /**
  * Builds Lokasi abbreviation for Fix Asset Kode Barang (e.g. "Produksi Mesin" -> "PM", "Purwokerto" -> "PWKT").
