@@ -23,6 +23,7 @@ interface SidebarProps {
   currentUser?: User | null;
   activeDivisi?: string;
   onLogout?: () => void;
+  isConnected?: boolean;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -43,6 +44,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   isMobile = false,
   fixAssetCount,
   inventoryCount,
+  isConnected = false,
   currentUser,
   activeDivisi = "DPSA",
   onLogout,
@@ -160,16 +162,26 @@ export const Sidebar: React.FC<SidebarProps> = ({
             )}
           </div>
 
-          {/* Sheets Indicator */}
+          {/* Database Connection Indicator */}
           <div className="px-5 py-4">
             <div className="flex items-center gap-2">
               <span className="relative flex h-2.5 w-2.5">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                {isConnected && (
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                )}
+                <span
+                  className={`relative inline-flex rounded-full h-2.5 w-2.5 ${
+                    isConnected ? "bg-emerald-500" : "bg-rose-500"
+                  }`}
+                ></span>
               </span>
               {isOpen && (
-                <span className="text-xs font-semibold text-emerald-400 tracking-tight">
-                  Sheets Terhubung
+                <span
+                  className={`text-xs font-semibold tracking-tight ${
+                    isConnected ? "text-emerald-400" : "text-rose-400"
+                  }`}
+                >
+                  {isConnected ? "Database Terhubung" : "Database Terputus"}
                 </span>
               )}
             </div>
