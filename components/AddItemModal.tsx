@@ -1,7 +1,15 @@
-"use client";
+"use client"
 
-import React, { useState, useRef } from "react";
-import { X, Check, Upload, Link as LinkIcon, Trash2, Image as ImageIcon, Plus } from "lucide-react";
+import React, { useState, useRef } from "react"
+import {
+  X,
+  Check,
+  Upload,
+  Link as LinkIcon,
+  Trash2,
+  Image as ImageIcon,
+  Plus,
+} from "lucide-react"
 import {
   FixAssetItem,
   InventoryItem,
@@ -27,30 +35,30 @@ import {
   getTypeBarangDefaultUmur,
   calculateFixAssetAutoValues,
   getPemilikCode,
-} from "@/lib/api";
+} from "@/lib/api"
 
 interface AddItemModalProps {
-  type: "fixAsset" | "inventory";
-  activeDivisi?: string;
-  fixAssetItems?: FixAssetItem[];
-  inventoryItems?: InventoryItem[];
-  existingRooms?: string[];
-  existingOwners?: string[];
-  existingItemNames?: { id: number; ruangan: string; namaBarang: string }[];
-  existingFixAssetJenisNames?: { id: number; namaBarang: string }[];
-  masterTypeBarang?: MasterFixAssetTypeEntry[];
-  masterLokasi?: { id: number; kode: string; nama: string }[];
-  masterInventoryLokasi?: { id: number; kode: string; nama: string }[];
-  defaultNamaBarang?: string;
-  defaultRuangan?: string;
-  onAddMasterNamaBarang?: (nama: string, ruangan?: string) => void;
-  onAddMasterFixAssetType?: (nama: string) => void;
-  onAddMasterFixAssetJenis?: (nama: string) => void;
-  onAddMasterFixAssetLokasi?: (kode: string, nama: string) => void;
-  onAddMasterInventoryLokasi?: (kode: string, nama: string) => void;
-  onClose: () => void;
-  onAddFixAsset: (item: Partial<FixAssetItem>) => void;
-  onAddInventory: (item: Partial<InventoryItem>) => void;
+  type: "fixAsset" | "inventory"
+  activeDivisi?: string
+  fixAssetItems?: FixAssetItem[]
+  inventoryItems?: InventoryItem[]
+  existingRooms?: string[]
+  existingOwners?: string[]
+  existingItemNames?: { id: number; ruangan: string; namaBarang: string }[]
+  existingFixAssetJenisNames?: { id: number; namaBarang: string }[]
+  masterTypeBarang?: MasterFixAssetTypeEntry[]
+  masterLokasi?: { id: number; kode: string; nama: string }[]
+  masterInventoryLokasi?: { id: number; kode: string; nama: string }[]
+  defaultNamaBarang?: string
+  defaultRuangan?: string
+  onAddMasterNamaBarang?: (nama: string, ruangan?: string) => void
+  onAddMasterFixAssetType?: (nama: string) => void
+  onAddMasterFixAssetJenis?: (nama: string) => void
+  onAddMasterFixAssetLokasi?: (kode: string, nama: string) => void
+  onAddMasterInventoryLokasi?: (kode: string, nama: string) => void
+  onClose: () => void
+  onAddFixAsset: (item: Partial<FixAssetItem>) => void
+  onAddInventory: (item: Partial<InventoryItem>) => void
 }
 
 export const AddItemModal: React.FC<AddItemModalProps> = ({
@@ -76,18 +84,16 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
   onAddFixAsset,
   onAddInventory,
 }) => {
-  const isFix = type === "fixAsset";
+  const isFix = type === "fixAsset"
 
   // Unique list of previously inputted rooms (from Import Excel or Tambah Barang Inventory or Master Lokasi)
   const roomOptions = Array.from(
-    new Set([
-      ...existingRooms,
-      ...(masterInventoryLokasi || []).map((l) => l.nama),
-    ]
-      .map((r) => String(r || "").trim())
-      .filter((r) => Boolean(r) && r !== "-")
+    new Set(
+      [...existingRooms, ...(masterInventoryLokasi || []).map((l) => l.nama)]
+        .map((r) => String(r || "").trim())
+        .filter((r) => Boolean(r) && r !== "-")
     )
-  );
+  )
 
   // Unique list of previously inputted owners / pemilik (from Import Excel or Tambah Barang Inventory)
   const cleanedExistingOwners = Array.from(
@@ -96,172 +102,198 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
         .map((p) => String(p || "").trim())
         .filter((p) => Boolean(p) && p !== "-")
     )
-  );
+  )
   const ownerOptions =
     cleanedExistingOwners.length > 0
       ? cleanedExistingOwners
-      : ["PT DPSA", "PT DPM", "Pak Boyke"];
+      : ["PT DPSA", "PT DPM", "Pak Boyke"]
 
   // Fix Asset State
   const typeOptions =
     masterTypeBarang && masterTypeBarang.length > 0
       ? masterTypeBarang
-      : DEFAULT_FIX_ASSET_TYPES;
-  const [customKodeAktiva, setCustomKodeAktiva] = useState("");
-  const initialType = typeOptions[0]?.nama || "Peralatan Mesin";
-  const initialUmur = getTypeBarangDefaultUmur(initialType);
-  const [typeAktiva, setTypeAktiva] = useState(() => initialType);
-  const [isCustomTypeAktiva, setIsCustomTypeAktiva] = useState(false);
-  const [customTypeAktiva, setCustomTypeAktiva] = useState("");
-  const [fixJenisBarang, setFixJenisBarang] = useState("");
-  const [isCustomFixJenis, setIsCustomFixJenis] = useState(false);
-  const [customFixJenis, setCustomFixJenis] = useState("");
-  const [namaAktiva, setNamaAktiva] = useState("");
-  const [merk, setMerk] = useState("");
-  const [spesifikasi, setSpesifikasi] = useState("");
-  const [hargaPerolehan, setHargaPerolehan] = useState("");
-  const [bulanAktiva, setBulanAktiva] = useState("NOVEMBER");
-  const [tahunAktiva, setTahunAktiva] = useState("2026");
-  const [tglPerolehan, setTglPerolehan] = useState("2026-11-01");
-  const [umurThn, setUmurThn] = useState(() => String(initialUmur.umurThn));
-  const [umurBln, setUmurBln] = useState(() => String(initialUmur.umurBln));
+      : DEFAULT_FIX_ASSET_TYPES
+  const [customKodeAktiva, setCustomKodeAktiva] = useState("")
+  const initialType = typeOptions[0]?.nama || "Peralatan Mesin"
+  const initialUmur = getTypeBarangDefaultUmur(initialType)
+  const [typeAktiva, setTypeAktiva] = useState(() => initialType)
+  const [isCustomTypeAktiva, setIsCustomTypeAktiva] = useState(false)
+  const [customTypeAktiva, setCustomTypeAktiva] = useState("")
+  const [fixJenisBarang, setFixJenisBarang] = useState("")
+  const [isCustomFixJenis, setIsCustomFixJenis] = useState(false)
+  const [customFixJenis, setCustomFixJenis] = useState("")
+  const [namaAktiva, setNamaAktiva] = useState("")
+  const [merk, setMerk] = useState("")
+  const [spesifikasi, setSpesifikasi] = useState("")
+  const [hargaPerolehan, setHargaPerolehan] = useState("")
+  const [bulanAktiva, setBulanAktiva] = useState("NOVEMBER")
+  const [tahunAktiva, setTahunAktiva] = useState("2026")
+  const [tglPerolehan, setTglPerolehan] = useState("2026-11-01")
+  const [umurThn, setUmurThn] = useState(() => String(initialUmur.umurThn))
+  const [umurBln, setUmurBln] = useState(() => String(initialUmur.umurBln))
   const hasInitialFixLokasi =
     masterLokasi.length > 0 ||
-    fixAssetItems.some((i) => i.lokasi && i.lokasi.trim() !== "");
-  const [lokasi, setLokasi] = useState(() =>
-    masterLokasi[0]?.nama || (hasInitialFixLokasi ? "Produksi Mesin" : "")
-  );
+    fixAssetItems.some((i) => i.lokasi && i.lokasi.trim() !== "")
+  const [lokasi, setLokasi] = useState(() => masterLokasi[0]?.nama || "")
   const [isCustomFixLokasi, setIsCustomFixLokasi] = useState(
     () => !hasInitialFixLokasi
-  );
-  const [customFixLokasi, setCustomFixLokasi] = useState("");
+  )
+  const [customFixLokasi, setCustomFixLokasi] = useState("")
 
   const effectiveTypeAktiva = isCustomTypeAktiva
     ? customTypeAktiva.trim() || typeOptions[0]?.nama || "Peralatan Mesin"
-    : typeAktiva;
+    : typeAktiva
   const effectiveFixJenisBarang = isCustomFixJenis
     ? customFixJenis.trim()
-    : fixJenisBarang.trim();
+    : fixJenisBarang.trim()
   const effectiveFixLokasi = isCustomFixLokasi
     ? customFixLokasi.trim()
-    : lokasi.trim();
+    : lokasi.trim()
 
   // Daftar Lokasi Fix Asset terbaru (dari Master Lokasi + Lokasi dari item Fix Asset yang sudah ada)
   const fixLokasiOptions = React.useMemo(() => {
-    const map = new Map<string, { id: number; kode: string; nama: string }>();
+    const map = new Map<string, { id: number; kode: string; nama: string }>()
     masterLokasi.forEach((loc) => {
-      const name = String(loc.nama || "").trim();
+      const name = String(loc.nama || "").trim()
       if (name && name !== "-") {
         map.set(name.toLowerCase(), {
           id: loc.id,
           kode: (loc.kode || generateLocationAbbreviation(name)).toUpperCase(),
           nama: name,
-        });
+        })
       }
-    });
+    })
     fixAssetItems.forEach((it) => {
-      const name = String(it.lokasi || "").trim();
+      const name = String(it.lokasi || "").trim()
       if (name && name !== "-" && !map.has(name.toLowerCase())) {
         map.set(name.toLowerCase(), {
           id: map.size + 1,
           kode: generateLocationAbbreviation(name),
           nama: name,
-        });
+        })
       }
-    });
-    return Array.from(map.values());
-  }, [masterLokasi, fixAssetItems]);
+    })
+    return Array.from(map.values())
+  }, [masterLokasi, fixAssetItems])
 
   const handleTglPerolehanChange = (val: string) => {
-    setTglPerolehan(val);
-    if (!val) return;
+    setTglPerolehan(val)
+    if (!val) return
     if (val.includes("-")) {
-      const parts = val.split("-");
+      const parts = val.split("-")
       if (parts.length === 3) {
-        const y = parts[0];
-        const m = parseInt(parts[1], 10);
-        if (y) setTahunAktiva(y);
+        const y = parts[0]
+        const m = parseInt(parts[1], 10)
+        if (y) setTahunAktiva(y)
         const BULAN_NAMES = [
-          "JANUARI", "FEBRUARI", "MARET", "APRIL", "MEI", "JUNI",
-          "JULI", "AGUSTUS", "SEPTEMBER", "OKTOBER", "NOVEMBER", "DESEMBER"
-        ];
-        if (m >= 1 && m <= 12) setBulanAktiva(BULAN_NAMES[m - 1]);
+          "JANUARI",
+          "FEBRUARI",
+          "MARET",
+          "APRIL",
+          "MEI",
+          "JUNI",
+          "JULI",
+          "AGUSTUS",
+          "SEPTEMBER",
+          "OKTOBER",
+          "NOVEMBER",
+          "DESEMBER",
+        ]
+        if (m >= 1 && m <= 12) setBulanAktiva(BULAN_NAMES[m - 1])
       }
     } else if (val.includes("/")) {
-      const parts = val.split("/");
+      const parts = val.split("/")
       if (parts.length === 3) {
-        const m = parseInt(parts[1], 10);
-        let y = parts[2];
-        if (y.length === 2) y = `20${y}`;
-        if (y) setTahunAktiva(y);
+        const m = parseInt(parts[1], 10)
+        let y = parts[2]
+        if (y.length === 2) y = `20${y}`
+        if (y) setTahunAktiva(y)
         const BULAN_NAMES = [
-          "JANUARI", "FEBRUARI", "MARET", "APRIL", "MEI", "JUNI",
-          "JULI", "AGUSTUS", "SEPTEMBER", "OKTOBER", "NOVEMBER", "DESEMBER"
-        ];
-        if (m >= 1 && m <= 12) setBulanAktiva(BULAN_NAMES[m - 1]);
+          "JANUARI",
+          "FEBRUARI",
+          "MARET",
+          "APRIL",
+          "MEI",
+          "JUNI",
+          "JULI",
+          "AGUSTUS",
+          "SEPTEMBER",
+          "OKTOBER",
+          "NOVEMBER",
+          "DESEMBER",
+        ]
+        if (m >= 1 && m <= 12) setBulanAktiva(BULAN_NAMES[m - 1])
       }
     }
-  };
+  }
 
   const handleUmurThnChange = (val: string) => {
-    setUmurThn(val);
-    const n = Number(val);
+    setUmurThn(val)
+    const n = Number(val)
     if (!isNaN(n) && n >= 0) {
-      setUmurBln(String(n * 12));
+      setUmurBln(String(n * 12))
     }
-  };
+  }
 
   const handleUmurBlnChange = (val: string) => {
-    setUmurBln(val);
-    const n = Number(val);
+    setUmurBln(val)
+    const n = Number(val)
     if (!isNaN(n) && n >= 0) {
-      setUmurThn(String(Math.floor(n / 12)));
+      setUmurThn(String(Math.floor(n / 12)))
     }
-  };
+  }
 
   // Shared State: Pemilik / Kepemilikan Aset (Fix Asset & Inventory)
-  const [pemilik, setPemilik] = useState(() => (ownerOptions.length > 0 ? ownerOptions[0] : "DPSA"));
-  const [isCustomOwner, setIsCustomOwner] = useState(() => ownerOptions.length === 0);
-  const [customPemilik, setCustomPemilik] = useState("");
+  const [pemilik, setPemilik] = useState(() =>
+    ownerOptions.length > 0 ? ownerOptions[0] : "DPSA"
+  )
+  const [isCustomOwner, setIsCustomOwner] = useState(
+    () => ownerOptions.length === 0
+  )
+  const [customPemilik, setCustomPemilik] = useState("")
 
   // Compute automatic Fix Asset Kode Barang:
   // FA/Tipe Barang/Kode Barang/Bln Perolehan/PEMILIK-DIVISI/Th Perolehan/Lokasi
   const targetDivisiCode =
     !activeDivisi || isAllDivisiValue(activeDivisi)
       ? "DPSA"
-      : activeDivisi.trim().toUpperCase().replace(/\s+/g, "") || "DPSA";
+      : activeDivisi.trim().toUpperCase().replace(/\s+/g, "") || "DPSA"
 
   const computedFixAssetKodeInfo = React.useMemo(() => {
-    const trimmedJenis = effectiveFixJenisBarang;
-    const trimmedNama = namaAktiva.trim();
-    const lookupTarget = trimmedJenis || trimmedNama;
+    const trimmedJenis = effectiveFixJenisBarang
+    const trimmedNama = namaAktiva.trim()
+    const lookupTarget = trimmedJenis || trimmedNama
 
     // Use intelligent scoring: best matching master wins (e.g. "Mesin Felder" matches "Mesin Felder" over "Mesin")
     const best = lookupTarget
       ? findBestMatchingFixAssetJenis(lookupTarget, existingFixAssetJenisNames)
-      : undefined;
-    const matchedMaster = best ? best.item : undefined;
+      : undefined
+    const matchedMaster = best ? best.item : undefined
     const jenisId = matchedMaster
       ? matchedMaster.id
-      : existingFixAssetJenisNames.length + 1;
+      : existingFixAssetJenisNames.length + 1
 
     const targetJenis = matchedMaster
       ? matchedMaster.namaBarang
-      : trimmedJenis || extractFixAssetJenisFromNama(trimmedNama) || trimmedNama;
+      : trimmedJenis || extractFixAssetJenisFromNama(trimmedNama) || trimmedNama
 
-    const cleanLokasi = effectiveFixLokasi || "-";
+    const cleanLokasi = effectiveFixLokasi || "-"
     const existingSameCount = targetJenis
       ? fixAssetItems.filter(
           (it) =>
             (it.jenisBarang
               ? it.jenisBarang.toLowerCase() === targetJenis.toLowerCase()
-              : matchesFixAssetJenisBarang(it.namaAktivaTetap || "", targetJenis)) &&
+              : matchesFixAssetJenisBarang(
+                  it.namaAktivaTetap || "",
+                  targetJenis
+                )) &&
             (it.lokasi || "").trim().toLowerCase() === cleanLokasi.toLowerCase()
         ).length
-      : 0;
-    const nextUrutan = existingSameCount + 1;
+      : 0
+    const nextUrutan = existingSameCount + 1
 
-    const finalFixPemilik = (isCustomOwner ? customPemilik : pemilik).trim() || "DPSA";
+    const finalFixPemilik =
+      (isCustomOwner ? customPemilik : pemilik).trim() || "DPSA"
     const fullCode = formatFixAssetKodeBarang(
       {
         typeAktiva: effectiveTypeAktiva,
@@ -278,14 +310,14 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
       masterTypeBarang,
       masterLokasi,
       targetDivisiCode
-    );
+    )
 
     return {
       jenisId,
       targetJenis,
       nextUrutan,
       fullCode,
-    };
+    }
   }, [
     effectiveFixJenisBarang,
     namaAktiva,
@@ -301,130 +333,144 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
     isCustomOwner,
     customPemilik,
     pemilik,
-  ]);
+  ])
 
   // Inventory State: Ruangan (starts as textfield if no previous data, becomes dropdown when data exists)
   const [ruangan, setRuangan] = useState(() =>
     defaultRuangan && roomOptions.includes(defaultRuangan)
       ? defaultRuangan
       : roomOptions.length > 0
-      ? roomOptions[0]
-      : ""
-  );
+        ? roomOptions[0]
+        : ""
+  )
   const [isCustomRoom, setIsCustomRoom] = useState(() =>
-    defaultRuangan && !roomOptions.includes(defaultRuangan) ? true : roomOptions.length === 0
-  );
+    defaultRuangan && !roomOptions.includes(defaultRuangan)
+      ? true
+      : roomOptions.length === 0
+  )
   const [customRuangan, setCustomRuangan] = useState(() =>
-    defaultRuangan && !roomOptions.includes(defaultRuangan) ? defaultRuangan : ""
-  );
+    defaultRuangan && !roomOptions.includes(defaultRuangan)
+      ? defaultRuangan
+      : ""
+  )
 
   const initialInvJenis = defaultNamaBarang
     ? extractJenisBarangFromNama(defaultNamaBarang) || defaultNamaBarang
-    : "";
+    : ""
   const matchedInitialInvJenis = initialInvJenis
     ? existingItemNames.find(
         (e) => e.namaBarang.toLowerCase() === initialInvJenis.toLowerCase()
       )
-    : undefined;
+    : undefined
   const [jenisBarang, setJenisBarang] = useState(
     () => matchedInitialInvJenis?.namaBarang || ""
-  );
-  const [isCustomInvJenis, setIsCustomInvJenis] = useState(
-    () => Boolean(initialInvJenis && !matchedInitialInvJenis)
-  );
-  const [customInvJenis, setCustomInvJenis] = useState(
-    () => (initialInvJenis && !matchedInitialInvJenis ? initialInvJenis : "")
-  );
+  )
+  const [isCustomInvJenis, setIsCustomInvJenis] = useState(() =>
+    Boolean(initialInvJenis && !matchedInitialInvJenis)
+  )
+  const [customInvJenis, setCustomInvJenis] = useState(() =>
+    initialInvJenis && !matchedInitialInvJenis ? initialInvJenis : ""
+  )
   const effectiveInvJenisBarang = isCustomInvJenis
     ? customInvJenis.trim()
-    : jenisBarang.trim();
+    : jenisBarang.trim()
 
-  const [namaBarang, setNamaBarang] = useState(defaultNamaBarang);
-  const [tipeUkuranList, setTipeUkuranList] = useState<string[]>([""]);
-  const [satuan, setSatuan] = useState("Unit");
-  const [jumlah, setJumlah] = useState("1");
-  const [tahunList, setTahunList] = useState<string[]>(["2026"]);
+  const [namaBarang, setNamaBarang] = useState(defaultNamaBarang)
+  const [tipeUkuranList, setTipeUkuranList] = useState<string[]>([""])
+  const [satuan, setSatuan] = useState("Unit")
+  const [jumlah, setJumlah] = useState("1")
+  const [tahunList, setTahunList] = useState<string[]>(["2026"])
   const [kondisiList, setKondisiList] = useState<
     { value: string; isCustom: boolean; customValue: string }[]
-  >([{ value: "Baik", isCustom: false, customValue: "" }]);
-  const tahun = tahunList.map((t) => t.trim()).filter(Boolean).join("\n");
-  const [hargaSatuan, setHargaSatuan] = useState("");
-  const [hargaSatuanList, setHargaSatuanList] = useState<string[]>([""]);
-  const [totalHargaPerolehan, setTotalHargaPerolehan] = useState("");
-  const [keterangan, setKeterangan] = useState("");
-  const [customKodeBarang, setCustomKodeBarang] = useState("");
+  >([{ value: "Baik", isCustom: false, customValue: "" }])
+  const tahun = tahunList
+    .map((t) => t.trim())
+    .filter(Boolean)
+    .join("\n")
+  const [hargaSatuan, setHargaSatuan] = useState("")
+  const [hargaSatuanList, setHargaSatuanList] = useState<string[]>([""])
+  const [totalHargaPerolehan, setTotalHargaPerolehan] = useState("")
+  const [keterangan, setKeterangan] = useState("")
+  const [customKodeBarang, setCustomKodeBarang] = useState("")
 
   // Helper to build room abbreviation: R.MG1, R.PTK, R.GBJ, R.G (or R.G1, R.G2, R.G3 if duplicated)
   const getRoomAbbreviation = (roomName: string): string => {
-    const trimmed = (roomName || "").trim();
-    if (!trimmed || trimmed === "-") return "R.S";
+    const trimmed = (roomName || "").trim()
+    if (!trimmed || trimmed === "-") return "R.S"
 
     const masterMatch = masterInventoryLokasi.find(
       (loc) => loc.nama.trim().toLowerCase() === trimmed.toLowerCase()
-    );
+    )
     if (masterMatch?.kode) {
-      return masterMatch.kode.toUpperCase();
+      return masterMatch.kode.toUpperCase()
     }
 
-    const baseAbbr = buildRoomAbbreviation(trimmed);
-    const base = baseAbbr && baseAbbr !== "-" ? baseAbbr : "R.S";
+    const baseAbbr = buildRoomAbbreviation(trimmed)
+    const base = baseAbbr && baseAbbr !== "-" ? baseAbbr : "R.S"
     if (masterInventoryLokasi.length > 0) {
       const simulated = resolveUniqueInventoryRoomCodes([
         ...masterInventoryLokasi,
         { id: -1, kode: base, nama: trimmed },
-      ]);
-      const added = simulated.find((l) => l.id === -1);
-      if (added?.kode) return added.kode;
+      ])
+      const added = simulated.find((l) => l.id === -1)
+      if (added?.kode) return added.kode
     }
-    return base;
-  };
+    return base
+  }
 
   // Compute automatic Kode Barang: INVNT/(pemilik)/(R.S.id.urutan)/(tahun)
   const computedKodeBarangInfo = React.useMemo(() => {
-    const finalRuangan = (isCustomRoom ? customRuangan : ruangan).trim() || "Studio";
-    const finalPemilik = (isCustomOwner ? customPemilik : pemilik).trim() || "DPSA";
-    const trimmedJenis = effectiveInvJenisBarang;
-    const trimmedNama = namaBarang.trim();
-    const lookupTarget = trimmedJenis || trimmedNama;
+    const finalRuangan =
+      (isCustomRoom ? customRuangan : ruangan).trim() || "Studio"
+    const finalPemilik =
+      (isCustomOwner ? customPemilik : pemilik).trim() || "DPSA"
+    const trimmedJenis = effectiveInvJenisBarang
+    const trimmedNama = namaBarang.trim()
+    const lookupTarget = trimmedJenis || trimmedNama
 
-    const codePrefix = getPemilikCode(finalPemilik);
+    const codePrefix = getPemilikCode(finalPemilik)
 
-    const roomAbbr = getRoomAbbreviation(finalRuangan);
+    const roomAbbr = getRoomAbbreviation(finalRuangan)
 
     // Find sequential ID of Jenis Barang in Data Jenis Barang (1, 2, 3, 4, ...)
     const sortedMasters = [...existingItemNames].sort(
       (a, b) => b.namaBarang.length - a.namaBarang.length
-    );
+    )
     const matchedMaster = lookupTarget
       ? sortedMasters.find(
           (e) =>
             e.namaBarang.toLowerCase() === lookupTarget.toLowerCase() ||
             matchesJenisBarang(lookupTarget, e.namaBarang)
         )
-      : undefined;
-    const itemId = matchedMaster ? matchedMaster.id : existingItemNames.length + 1;
+      : undefined
+    const itemId = matchedMaster
+      ? matchedMaster.id
+      : existingItemNames.length + 1
 
     // Extract first year from tahun perolehan
-    const yearMatch = String(tahun || "").match(/\d{4}/);
-    const cleanYear = yearMatch ? yearMatch[0] : String(new Date().getFullYear());
+    const yearMatch = String(tahun || "").match(/\d{4}/)
+    const cleanYear = yearMatch
+      ? yearMatch[0]
+      : String(new Date().getFullYear())
 
     // Count existing items with this Jenis Barang in this Ruangan for sequence number
     const targetJenis = matchedMaster
       ? matchedMaster.namaBarang
-      : trimmedJenis || extractJenisBarangFromNama(trimmedNama) || trimmedNama;
+      : trimmedJenis || extractJenisBarangFromNama(trimmedNama) || trimmedNama
     const existingSameItemCount = targetJenis
       ? inventoryItems.filter(
           (it) =>
             (it.jenisBarang
               ? it.jenisBarang.toLowerCase() === targetJenis.toLowerCase()
               : matchesJenisBarang(it.namaBarang || "", targetJenis)) &&
-            (it.ruangan || "").trim().toLowerCase() === finalRuangan.toLowerCase()
+            (it.ruangan || "").trim().toLowerCase() ===
+              finalRuangan.toLowerCase()
         ).length
-      : 0;
-    const nextUrutan = existingSameItemCount + 1;
+      : 0
+    const nextUrutan = existingSameItemCount + 1
 
-    const roomAndIdSegment = `${roomAbbr}.${itemId}.${nextUrutan}`;
-    const fullCode = `INVNT/${codePrefix}-${targetDivisiCode}/${roomAndIdSegment}/${cleanYear}`;
+    const roomAndIdSegment = `${roomAbbr}.${itemId}.${nextUrutan}`
+    const fullCode = `INVNT/${codePrefix}-${targetDivisiCode}/${roomAndIdSegment}/${cleanYear}`
 
     return {
       codePrefix: `${codePrefix}-${targetDivisiCode}`,
@@ -436,7 +482,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
       nextUrutan,
       fullCode,
       isExistingMaster: !!matchedMaster,
-    };
+    }
   }, [
     isCustomRoom,
     customRuangan,
@@ -450,87 +496,96 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
     existingItemNames,
     inventoryItems,
     targetDivisiCode,
-  ]);
+  ])
 
   const parsePriceInput = (val: string): number => {
-    const digits = String(val || "").replace(/[^0-9]/g, "");
-    return digits ? Number(digits) : 0;
-  };
+    const digits = String(val || "").replace(/[^0-9]/g, "")
+    return digits ? Number(digits) : 0
+  }
 
   const recalculateFromPrices = (prices: string[], qtyStr: string) => {
-    const numericPrices = prices.map(parsePriceInput).filter((n) => n > 0);
-    const sumHarga = numericPrices.reduce((acc, n) => acc + n, 0);
-    setHargaSatuan(sumHarga > 0 ? String(sumHarga) : "");
-    const qty = Number(qtyStr) || 1;
-    const total = sumHarga * qty;
-    setTotalHargaPerolehan(total > 0 ? String(total) : "");
-  };
+    const numericPrices = prices.map(parsePriceInput).filter((n) => n > 0)
+    const sumHarga = numericPrices.reduce((acc, n) => acc + n, 0)
+    setHargaSatuan(sumHarga > 0 ? String(sumHarga) : "")
+    const qty = Number(qtyStr) || 1
+    const total = sumHarga * qty
+    setTotalHargaPerolehan(total > 0 ? String(total) : "")
+  }
 
   // Shared Image Input State (supports File Upload OR Google Drive / Image URL)
-  const [imageMode, setImageMode] = useState<"link" | "upload">("link");
-  const [imageValue, setImageValue] = useState("");
-  const [uploadedFileName, setUploadedFileName] = useState("");
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [imageMode, setImageMode] = useState<"link" | "upload">("link")
+  const [imageValue, setImageValue] = useState("")
+  const [uploadedFileName, setUploadedFileName] = useState("")
+  const fileInputRef = useRef<HTMLInputElement>(null)
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const file = e.target.files?.[0]
+    if (!file) return
     try {
-      const dataUrl = await convertImageFileToDataUrl(file);
-      setImageValue(dataUrl);
-      setUploadedFileName(file.name);
+      const dataUrl = await convertImageFileToDataUrl(file)
+      setImageValue(dataUrl)
+      setUploadedFileName(file.name)
     } catch (err: any) {
-      alert(err.message || "Gagal memuat file gambar");
+      alert(err.message || "Gagal memuat file gambar")
     }
-  };
+  }
 
   const handleClearImage = () => {
-    setImageValue("");
-    setUploadedFileName("");
+    setImageValue("")
+    setUploadedFileName("")
     if (fileInputRef.current) {
-      fileInputRef.current.value = "";
+      fileInputRef.current.value = ""
     }
-  };
+  }
 
   const resolvedImageToSave = imageValue.trim()
     ? imageValue.trim().startsWith("data:image/")
       ? imageValue.trim()
       : formatImageDisplayUrl(imageValue.trim())
-    : "";
+    : ""
 
   const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+    e.preventDefault()
 
     if (isFix) {
-      const trimmedNama = normalizeItemTypo(namaAktiva.trim() || effectiveFixJenisBarang);
-      if (!trimmedNama) return alert("Mohon isi Nama Barang atau pilih Jenis Barang");
+      const trimmedNama = normalizeItemTypo(
+        namaAktiva.trim() || effectiveFixJenisBarang
+      )
+      if (!trimmedNama)
+        return alert("Mohon isi Nama Barang atau pilih Jenis Barang")
       if (isCustomTypeAktiva && customTypeAktiva.trim()) {
-        onAddMasterFixAssetType?.(customTypeAktiva.trim());
+        onAddMasterFixAssetType?.(customTypeAktiva.trim())
       }
       const finalJenis =
         canonicalizeFixAssetJenisBarang(effectiveFixJenisBarang) ||
         extractFixAssetJenisFromNama(trimmedNama) ||
-        trimmedNama;
-      onAddMasterFixAssetJenis?.(finalJenis);
-      const cleanLokasi = effectiveFixLokasi;
+        trimmedNama
+      onAddMasterFixAssetJenis?.(finalJenis)
+      const cleanLokasi = effectiveFixLokasi
       if (
         cleanLokasi &&
         cleanLokasi !== "-" &&
-        !masterLokasi.some((l) => l.nama.toLowerCase() === cleanLokasi.toLowerCase())
+        !masterLokasi.some(
+          (l) => l.nama.toLowerCase() === cleanLokasi.toLowerCase()
+        )
       ) {
-        onAddMasterFixAssetLokasi?.(generateLocationAbbreviation(cleanLokasi), cleanLokasi);
+        onAddMasterFixAssetLokasi?.(
+          generateLocationAbbreviation(cleanLokasi),
+          cleanLokasi
+        )
       }
-      const harga = Number(hargaPerolehan) || 0;
-      const thnNum = Number(tahunAktiva) || 2026;
-      const genFixCode = customKodeAktiva.trim() || computedFixAssetKodeInfo.fullCode;
+      const harga = Number(hargaPerolehan) || 0
+      const thnNum = Number(tahunAktiva) || 2026
+      const genFixCode =
+        customKodeAktiva.trim() || computedFixAssetKodeInfo.fullCode
 
-      let finalTgl = tglPerolehan.trim();
+      let finalTgl = tglPerolehan.trim()
       if (!finalTgl || finalTgl === "-") {
-        finalTgl = `01/01/${String(thnNum).slice(-2)}`;
+        finalTgl = `01/01/${String(thnNum).slice(-2)}`
       } else if (finalTgl.includes("-")) {
-        const p = finalTgl.split("-");
+        const p = finalTgl.split("-")
         if (p.length === 3) {
-          finalTgl = `${p[2].padStart(2, "0")}/${p[1].padStart(2, "0")}/${p[0]}`;
+          finalTgl = `${p[2].padStart(2, "0")}/${p[1].padStart(2, "0")}/${p[0]}`
         }
       }
 
@@ -545,7 +600,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
         tahun: thnNum,
         bulan: bulanAktiva || "JANUARI",
         tglPerolehan: finalTgl,
-      });
+      })
 
       onAddFixAsset({
         jenisBarang: finalJenis,
@@ -576,53 +631,75 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
         pemilik: (isCustomOwner ? customPemilik : pemilik).trim() || "DPSA",
         keterangan: "Input Manual",
         foto: resolvedImageToSave,
-      });
+      })
     } else {
-      const trimmedNama = normalizeItemTypo(namaBarang.trim() || effectiveInvJenisBarang);
-      if (!trimmedNama) return alert("Mohon isi Nama Barang atau pilih Jenis Barang");
+      const trimmedNama = normalizeItemTypo(
+        namaBarang.trim() || effectiveInvJenisBarang
+      )
+      if (!trimmedNama)
+        return alert("Mohon isi Nama Barang atau pilih Jenis Barang")
       const finalJenis =
         effectiveInvJenisBarang ||
         extractJenisBarangFromNama(trimmedNama) ||
-        trimmedNama;
-      const finalRuangan = (isCustomRoom ? customRuangan : ruangan).trim() || "-";
-      onAddMasterNamaBarang?.(finalJenis, finalRuangan !== "-" ? finalRuangan : "Studio");
+        trimmedNama
+      const finalRuangan =
+        (isCustomRoom ? customRuangan : ruangan).trim() || "-"
+      onAddMasterNamaBarang?.(
+        finalJenis,
+        finalRuangan !== "-" ? finalRuangan : "Studio"
+      )
       if (
         finalRuangan !== "-" &&
-        !masterInventoryLokasi.some((l) => l.nama.toLowerCase() === finalRuangan.toLowerCase())
+        !masterInventoryLokasi.some(
+          (l) => l.nama.toLowerCase() === finalRuangan.toLowerCase()
+        )
       ) {
-        onAddMasterInventoryLokasi?.(getRoomAbbreviation(finalRuangan), finalRuangan);
+        onAddMasterInventoryLokasi?.(
+          getRoomAbbreviation(finalRuangan),
+          finalRuangan
+        )
       }
-      const finalPemilik = (isCustomOwner ? customPemilik : pemilik).trim() || "DPSA";
+      const finalPemilik =
+        (isCustomOwner ? customPemilik : pemilik).trim() || "DPSA"
       const finalTipeUkuran = tipeUkuranList
         .map((t) => t.trim())
         .filter(Boolean)
-        .join("\n");
+        .join("\n")
       const finalTahun = tahunList
         .map((t) => t.trim())
         .filter(Boolean)
-        .join("\n");
+        .join("\n")
       const finalKondisi =
         kondisiList
-          .map((k) => (k.isCustom ? k.customValue.trim() : k.value.trim()) || "Baik")
+          .map(
+            (k) =>
+              (k.isCustom ? k.customValue.trim() : k.value.trim()) || "Baik"
+          )
           .filter(Boolean)
-          .join("\n") || "Baik";
-      const validPrices = hargaSatuanList.map(parsePriceInput).filter((n) => n > 0);
-      const sumHarga = validPrices.reduce((acc, n) => acc + n, 0);
-      const harga = sumHarga > 0 ? sumHarga : Number(hargaSatuan) || 0;
+          .join("\n") || "Baik"
+      const validPrices = hargaSatuanList
+        .map(parsePriceInput)
+        .filter((n) => n > 0)
+      const sumHarga = validPrices.reduce((acc, n) => acc + n, 0)
+      const harga = sumHarga > 0 ? sumHarga : Number(hargaSatuan) || 0
       const hargaSatuanText =
         validPrices.length > 0
           ? validPrices.map((p) => formatRupiah(p)).join("\n")
           : harga > 0
-          ? formatRupiah(harga)
-          : "";
-      const qty = Number(jumlah) || 1;
-      const total = Number(totalHargaPerolehan) > 0 ? Number(totalHargaPerolehan) : harga * qty;
+            ? formatRupiah(harga)
+            : ""
+      const qty = Number(jumlah) || 1
+      const total =
+        Number(totalHargaPerolehan) > 0
+          ? Number(totalHargaPerolehan)
+          : harga * qty
 
-      const upperPemilik = finalPemilik.toUpperCase();
-      const isDpm = upperPemilik.includes("DPM");
-      const isBoyke = upperPemilik.includes("BOYKE") || upperPemilik.includes("YBD");
+      const upperPemilik = finalPemilik.toUpperCase()
+      const isDpm = upperPemilik.includes("DPM")
+      const isBoyke =
+        upperPemilik.includes("BOYKE") || upperPemilik.includes("YBD")
 
-      const genCode = customKodeBarang.trim() || computedKodeBarangInfo.fullCode;
+      const genCode = customKodeBarang.trim() || computedKodeBarangInfo.fullCode
       onAddInventory({
         ruangan: finalRuangan,
         jenisBarang: finalJenis,
@@ -643,57 +720,62 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
         dokumenGambar: resolvedImageToSave,
         keterangan: keterangan || "-",
         kodeBarcode: genCode,
-      });
+      })
     }
 
-    onClose();
-  };
+    onClose()
+  }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-      <div className="bg-white rounded-3xl w-full max-w-lg overflow-hidden shadow-2xl border border-slate-200">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50">
-          <h3 className="font-bold text-slate-900 text-base">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs">
+      <div className="w-full max-w-lg overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl">
+        <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-6 py-4">
+          <h3 className="text-base font-bold text-slate-900">
             Tambah {isFix ? "Fix Asset" : "Barang Inventory"}
           </h3>
           <button
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-200/50"
+            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-200/50 hover:text-slate-600"
           >
-            <X className="w-5 h-5" />
+            <X className="h-5 w-5" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+        <form
+          onSubmit={handleSubmit}
+          className="max-h-[75vh] space-y-4 overflow-y-auto p-6"
+        >
           {isFix ? (
             <>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-600 uppercase mb-1">
+                  <label className="mb-1 block text-xs font-bold text-slate-600 uppercase">
                     Type Barang
                   </label>
                   <select
                     value={isCustomTypeAktiva ? "__NEW_TYPE__" : typeAktiva}
                     onChange={(e) => {
                       if (e.target.value === "__NEW_TYPE__") {
-                        setIsCustomTypeAktiva(true);
+                        setIsCustomTypeAktiva(true)
                       } else {
-                        setIsCustomTypeAktiva(false);
-                        const sel = e.target.value;
-                        setTypeAktiva(sel);
-                        const rule = getTypeBarangDefaultUmur(sel);
-                        setUmurThn(String(rule.umurThn));
-                        setUmurBln(String(rule.umurBln));
+                        setIsCustomTypeAktiva(false)
+                        const sel = e.target.value
+                        setTypeAktiva(sel)
+                        const rule = getTypeBarangDefaultUmur(sel)
+                        setUmurThn(String(rule.umurThn))
+                        setUmurBln(String(rule.umurBln))
                       }
                     }}
-                    className="w-full pl-3.5 pr-9 py-2 text-sm border border-slate-200 rounded-xl bg-white hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-medium text-slate-800 shadow-2xs transition-all cursor-pointer"
+                    className="w-full cursor-pointer rounded-xl border border-slate-200 bg-white py-2 pr-9 pl-3.5 text-sm font-medium text-slate-800 shadow-2xs transition-all hover:border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none"
                   >
                     {typeOptions.map((t) => (
                       <option key={t.kode} value={t.nama}>
                         {t.kode}: {t.nama}
                       </option>
                     ))}
-                    <option value="__NEW_TYPE__">+ Tambah Type Barang Baru...</option>
+                    <option value="__NEW_TYPE__">
+                      + Tambah Type Barang Baru...
+                    </option>
                   </select>
                   {isCustomTypeAktiva && (
                     <div className="mt-2">
@@ -702,7 +784,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
                         placeholder="Ketik nama type barang baru..."
                         value={customTypeAktiva}
                         onChange={(e) => setCustomTypeAktiva(e.target.value)}
-                        className="w-full px-3 py-1.5 text-xs bg-white border border-blue-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-medium"
+                        className="w-full rounded-xl border border-blue-300 bg-white px-3 py-1.5 text-xs font-medium focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none"
                       />
                     </div>
                   )}
@@ -710,32 +792,39 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
 
                 {/* Jenis Barang Fix Asset (Memanggil ID untuk Kode Barang) */}
                 <div>
-                  <label className="block text-xs font-bold text-slate-600 uppercase mb-1">
+                  <label className="mb-1 block text-xs font-bold text-slate-600 uppercase">
                     Jenis Barang
                   </label>
                   <select
-                    value={isCustomFixJenis ? "__NEW_FIX_JENIS__" : fixJenisBarang}
+                    value={
+                      isCustomFixJenis ? "__NEW_FIX_JENIS__" : fixJenisBarang
+                    }
                     onChange={(e) => {
-                      const val = e.target.value;
+                      const val = e.target.value
                       if (val === "__NEW_FIX_JENIS__") {
-                        setIsCustomFixJenis(true);
+                        setIsCustomFixJenis(true)
                       } else {
-                        setIsCustomFixJenis(false);
-                        setFixJenisBarang(val);
+                        setIsCustomFixJenis(false)
+                        setFixJenisBarang(val)
                         if (val && !namaAktiva.trim()) {
-                          setNamaAktiva(val);
+                          setNamaAktiva(val)
                         }
                       }
                     }}
-                    className="w-full pl-3.5 pr-9 py-2 text-sm border border-slate-200 rounded-xl bg-white hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-medium text-slate-800 shadow-2xs transition-all cursor-pointer"
+                    className="w-full cursor-pointer rounded-xl border border-slate-200 bg-white py-2 pr-9 pl-3.5 text-sm font-medium text-slate-800 shadow-2xs transition-all hover:border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none"
                   >
                     <option value="">-- Otomatis dari Nama Barang --</option>
                     {existingFixAssetJenisNames.map((entry) => (
-                      <option key={`${entry.id}-${entry.namaBarang}`} value={entry.namaBarang}>
+                      <option
+                        key={`${entry.id}-${entry.namaBarang}`}
+                        value={entry.namaBarang}
+                      >
                         {entry.namaBarang}
                       </option>
                     ))}
-                    <option value="__NEW_FIX_JENIS__">+ Tambah Jenis Barang Baru...</option>
+                    <option value="__NEW_FIX_JENIS__">
+                      + Tambah Jenis Barang Baru...
+                    </option>
                   </select>
                   {isCustomFixJenis && (
                     <div className="mt-2">
@@ -744,7 +833,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
                         placeholder="Ketik jenis barang baru (contoh: Mesin Bor)..."
                         value={customFixJenis}
                         onChange={(e) => setCustomFixJenis(e.target.value)}
-                        className="w-full px-3 py-1.5 text-xs bg-white border border-blue-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-medium"
+                        className="w-full rounded-xl border border-blue-300 bg-white px-3 py-1.5 text-xs font-medium focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none"
                       />
                     </div>
                   )}
@@ -752,7 +841,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-600 uppercase mb-1">
+                <label className="mb-1 block text-xs font-bold text-slate-600 uppercase">
                   Nama Barang
                 </label>
                 <input
@@ -760,71 +849,89 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
                   placeholder="Contoh: Mesin Felder, Mesin Pemotong Laser..."
                   value={namaAktiva}
                   onChange={(e) => {
-                    const val = e.target.value;
-                    setNamaAktiva(val);
-                    if (!isCustomFixJenis && !fixJenisBarang.trim() && val.trim()) {
+                    const val = e.target.value
+                    setNamaAktiva(val)
+                    if (
+                      !isCustomFixJenis &&
+                      !fixJenisBarang.trim() &&
+                      val.trim()
+                    ) {
                       // Match against existing master categories using intelligent similarity
-                      const bestMatch = findBestMatchingFixAssetJenis(val, existingFixAssetJenisNames);
+                      const bestMatch = findBestMatchingFixAssetJenis(
+                        val,
+                        existingFixAssetJenisNames
+                      )
                       if (bestMatch && bestMatch.score >= 50) {
-                        setFixJenisBarang(bestMatch.item.namaBarang);
+                        setFixJenisBarang(bestMatch.item.namaBarang)
                       } else {
-                        const autoJenis = extractFixAssetJenisFromNama(val);
+                        const autoJenis = extractFixAssetJenisFromNama(val)
                         if (autoJenis) {
-                          const matchedByAuto = findBestMatchingFixAssetJenis(autoJenis, existingFixAssetJenisNames);
+                          const matchedByAuto = findBestMatchingFixAssetJenis(
+                            autoJenis,
+                            existingFixAssetJenisNames
+                          )
                           if (matchedByAuto && matchedByAuto.score >= 50) {
-                            setFixJenisBarang(matchedByAuto.item.namaBarang);
+                            setFixJenisBarang(matchedByAuto.item.namaBarang)
                           }
                         }
                       }
                     }
                   }}
-                  className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl"
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
                   required
                 />
               </div>
 
               {/* Preview Kode Barang Fix Asset Otomatis (Terselip ID Jenis Barang) */}
-              <div className="p-3 rounded-xl bg-blue-50/70 border border-blue-200/80 space-y-1.5">
+              <div className="space-y-1.5 rounded-xl border border-blue-200/80 bg-blue-50/70 p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-blue-800">
-                    Kode Barang Otomatis (ID Jenis Barang #{computedFixAssetKodeInfo.jenisId})
+                  <span className="text-[11px] font-bold tracking-wider text-blue-800 uppercase">
+                    Kode Barang Otomatis (ID Jenis Barang #
+                    {computedFixAssetKodeInfo.jenisId})
                   </span>
-                  <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-blue-600 text-white">
+                  <span className="rounded bg-blue-600 px-2 py-0.5 font-mono text-[11px] font-bold text-white">
                     ID #{computedFixAssetKodeInfo.jenisId}
                   </span>
                 </div>
                 <input
                   type="text"
-                  value={customKodeAktiva || computedFixAssetKodeInfo.fullCode || ""}
+                  value={
+                    customKodeAktiva || computedFixAssetKodeInfo.fullCode || ""
+                  }
                   onChange={(e) => setCustomKodeAktiva(e.target.value)}
-                  className="w-full px-3 py-1.5 text-xs font-mono font-bold text-blue-700 bg-white border border-blue-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                  className="w-full rounded-lg border border-blue-200 bg-white px-3 py-1.5 font-mono text-xs font-bold text-blue-700 focus:ring-2 focus:ring-blue-500/30 focus:outline-none"
                 />
                 <p className="text-[10px] text-slate-500">
-                  Format: <span className="font-mono">FA/Tipe Barang/Kode Barang (ID #{computedFixAssetKodeInfo.jenisId})/Bln Perolehan/DPSA/Th Perolehan/Lokasi</span>
+                  Format:{" "}
+                  <span className="font-mono">
+                    FA/Tipe Barang/Kode Barang (ID #
+                    {computedFixAssetKodeInfo.jenisId})/Bln Perolehan/DPSA/Th
+                    Perolehan/Lokasi
+                  </span>
                 </p>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-600 uppercase mb-1">
+                <label className="mb-1 block text-xs font-bold text-slate-600 uppercase">
                   Tanggal Perolehan
                 </label>
                 <input
                   type="date"
                   value={tglPerolehan}
                   onChange={(e) => handleTglPerolehanChange(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white"
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-600 uppercase mb-1">
+                  <label className="mb-1 block text-xs font-bold text-slate-600 uppercase">
                     Bulan Perolehan
                   </label>
                   <select
                     value={bulanAktiva}
                     onChange={(e) => setBulanAktiva(e.target.value)}
-                    className="w-full pl-3.5 pr-9 py-2 text-sm border border-slate-200 rounded-xl bg-white hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-medium text-slate-800 shadow-2xs transition-all cursor-pointer"
+                    className="w-full cursor-pointer rounded-xl border border-slate-200 bg-white py-2 pr-9 pl-3.5 text-sm font-medium text-slate-800 shadow-2xs transition-all hover:border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none"
                   >
                     <option value="JANUARI">JANUARI (I)</option>
                     <option value="FEBRUARI">FEBRUARI (II)</option>
@@ -842,7 +949,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-600 uppercase mb-1">
+                  <label className="mb-1 block text-xs font-bold text-slate-600 uppercase">
                     Tahun Perolehan
                   </label>
                   <input
@@ -850,14 +957,14 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
                     placeholder="2026"
                     value={tahunAktiva}
                     onChange={(e) => setTahunAktiva(e.target.value)}
-                    className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl"
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-600 uppercase mb-1">
+                  <label className="mb-1 block text-xs font-bold text-slate-600 uppercase">
                     Merk
                   </label>
                   <input
@@ -865,32 +972,34 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
                     placeholder="Contoh: Biesse"
                     value={merk}
                     onChange={(e) => setMerk(e.target.value)}
-                    className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl"
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-600 uppercase mb-1">
+                  <label className="mb-1 block text-xs font-bold text-slate-600 uppercase">
                     Lokasi
                   </label>
                   <select
                     value={isCustomFixLokasi ? "__NEW_FIX_LOKASI__" : lokasi}
                     onChange={(e) => {
                       if (e.target.value === "__NEW_FIX_LOKASI__") {
-                        setIsCustomFixLokasi(true);
+                        setIsCustomFixLokasi(true)
                       } else {
-                        setIsCustomFixLokasi(false);
-                        setLokasi(e.target.value);
+                        setIsCustomFixLokasi(false)
+                        setLokasi(e.target.value)
                       }
                     }}
-                    className="w-full pl-3.5 pr-9 py-2 text-sm border border-slate-200 rounded-xl bg-white hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-medium text-slate-800 shadow-2xs transition-all cursor-pointer"
+                    className="w-full cursor-pointer rounded-xl border border-slate-200 bg-white py-2 pr-9 pl-3.5 text-sm font-medium text-slate-800 shadow-2xs transition-all hover:border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none"
                   >
                     {fixLokasiOptions.map((loc) => (
                       <option key={`${loc.id}-${loc.kode}`} value={loc.nama}>
                         {loc.kode}: {loc.nama}
                       </option>
                     ))}
-                    <option value="__NEW_FIX_LOKASI__">+ Tambah Lokasi Baru...</option>
+                    <option value="__NEW_FIX_LOKASI__">
+                      + Tambah Lokasi Baru...
+                    </option>
                   </select>
                   {isCustomFixLokasi && (
                     <div className="mt-2">
@@ -899,7 +1008,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
                         placeholder="Ketik nama lokasi baru (contoh: Gudang Bahan)..."
                         value={customFixLokasi}
                         onChange={(e) => setCustomFixLokasi(e.target.value)}
-                        className="w-full px-3 py-1.5 text-xs bg-white border border-blue-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-medium"
+                        className="w-full rounded-xl border border-blue-300 bg-white px-3 py-1.5 text-xs font-medium focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none"
                       />
                     </div>
                   )}
@@ -908,7 +1017,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-600 uppercase mb-1">
+                  <label className="mb-1 block text-xs font-bold text-slate-600 uppercase">
                     Spesifikasi
                   </label>
                   <input
@@ -916,12 +1025,12 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
                     placeholder="Contoh: 15Kw, 3 Phase"
                     value={spesifikasi}
                     onChange={(e) => setSpesifikasi(e.target.value)}
-                    className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl"
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-600 uppercase mb-1">
+                  <label className="mb-1 block text-xs font-bold text-slate-600 uppercase">
                     Harga Perolehan (Rp)
                   </label>
                   <input
@@ -929,34 +1038,36 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
                     placeholder="50000000"
                     value={hargaPerolehan}
                     onChange={(e) => setHargaPerolehan(e.target.value)}
-                    className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl"
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
                     required
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-600 uppercase mb-1">
+                <label className="mb-1 block text-xs font-bold text-slate-600 uppercase">
                   Pemilikan (Pemilik)
                 </label>
                 <select
                   value={isCustomOwner ? "__NEW_OWNER__" : pemilik}
                   onChange={(e) => {
                     if (e.target.value === "__NEW_OWNER__") {
-                      setIsCustomOwner(true);
+                      setIsCustomOwner(true)
                     } else {
-                      setIsCustomOwner(false);
-                      setPemilik(e.target.value);
+                      setIsCustomOwner(false)
+                      setPemilik(e.target.value)
                     }
                   }}
-                  className="w-full pl-3.5 pr-9 py-2 text-sm border border-slate-200 rounded-xl bg-white hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-medium text-slate-800 shadow-2xs transition-all cursor-pointer"
+                  className="w-full cursor-pointer rounded-xl border border-slate-200 bg-white py-2 pr-9 pl-3.5 text-sm font-medium text-slate-800 shadow-2xs transition-all hover:border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none"
                 >
                   {ownerOptions.map((ownerName) => (
                     <option key={ownerName} value={ownerName}>
                       {ownerName}
                     </option>
                   ))}
-                  <option value="__NEW_OWNER__">+ Pemilik Lainnya / Kustom...</option>
+                  <option value="__NEW_OWNER__">
+                    + Pemilik Lainnya / Kustom...
+                  </option>
                 </select>
                 {isCustomOwner && (
                   <div className="mt-2">
@@ -965,7 +1076,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
                       placeholder="Contoh: PT. Maju Jaya, CV. Karya Mandiri, DPSA..."
                       value={customPemilik}
                       onChange={(e) => setCustomPemilik(e.target.value)}
-                      className="w-full px-3 py-1.5 text-xs bg-white border border-blue-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-medium"
+                      className="w-full rounded-xl border border-blue-300 bg-white px-3 py-1.5 text-xs font-medium focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none"
                     />
                   </div>
                 )}
@@ -973,7 +1084,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-600 uppercase mb-1">
+                  <label className="mb-1 block text-xs font-bold text-slate-600 uppercase">
                     Umur Ekonomis (Tahun)
                   </label>
                   <input
@@ -983,15 +1094,15 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
                     value={umurThn}
                     disabled
                     readOnly
-                    className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-slate-100 text-slate-500 cursor-not-allowed select-none font-medium"
+                    className="w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-100 px-3 py-2 text-sm font-medium text-slate-500 select-none"
                   />
-                  <p className="text-[10px] text-slate-500 mt-0.5">
+                  <p className="mt-0.5 text-[10px] text-slate-500">
                     Otomatis sinkron ke {Number(umurThn) * 12 || 0} bulan
                   </p>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-600 uppercase mb-1">
+                  <label className="mb-1 block text-xs font-bold text-slate-600 uppercase">
                     Umur Ekonomis (Bulan)
                   </label>
                   <input
@@ -1001,10 +1112,16 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
                     value={umurBln}
                     disabled
                     readOnly
-                    className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-slate-100 text-slate-500 cursor-not-allowed select-none font-medium"
+                    className="w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-100 px-3 py-2 text-sm font-medium text-slate-500 select-none"
                   />
-                  <p className="text-[10px] text-slate-500 mt-0.5">
-                    Penyusutan: {Number(umurBln) > 0 && Number(hargaPerolehan) > 0 ? formatRupiah(Math.round(Number(hargaPerolehan) / Number(umurBln))) : "Rp 0"} / bln
+                  <p className="mt-0.5 text-[10px] text-slate-500">
+                    Penyusutan:{" "}
+                    {Number(umurBln) > 0 && Number(hargaPerolehan) > 0
+                      ? formatRupiah(
+                          Math.round(Number(hargaPerolehan) / Number(umurBln))
+                        )
+                      : "Rp 0"}{" "}
+                    / bln
                   </p>
                 </div>
               </div>
@@ -1013,27 +1130,29 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
             <>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-600 uppercase mb-1">
+                  <label className="mb-1 block text-xs font-bold text-slate-600 uppercase">
                     Lokasi
                   </label>
                   <select
                     value={isCustomRoom ? "__NEW_ROOM__" : ruangan}
                     onChange={(e) => {
                       if (e.target.value === "__NEW_ROOM__") {
-                        setIsCustomRoom(true);
+                        setIsCustomRoom(true)
                       } else {
-                        setIsCustomRoom(false);
-                        setRuangan(e.target.value);
+                        setIsCustomRoom(false)
+                        setRuangan(e.target.value)
                       }
                     }}
-                    className="w-full pl-3.5 pr-9 py-2 text-sm border border-slate-200 rounded-xl bg-white hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 font-medium text-slate-800 shadow-2xs transition-all cursor-pointer"
+                    className="w-full cursor-pointer rounded-xl border border-slate-200 bg-white py-2 pr-9 pl-3.5 text-sm font-medium text-slate-800 shadow-2xs transition-all hover:border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none"
                   >
                     {roomOptions.map((roomName) => (
                       <option key={roomName} value={roomName}>
                         {roomName}
                       </option>
                     ))}
-                    <option value="__NEW_ROOM__">+ Tambah Lokasi Baru...</option>
+                    <option value="__NEW_ROOM__">
+                      + Tambah Lokasi Baru...
+                    </option>
                   </select>
                   {isCustomRoom && (
                     <div className="mt-2">
@@ -1042,7 +1161,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
                         placeholder="Ketik nama lokasi baru (contoh: Studio)..."
                         value={customRuangan}
                         onChange={(e) => setCustomRuangan(e.target.value)}
-                        className="w-full px-3 py-1.5 text-xs bg-white border border-emerald-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 font-medium"
+                        className="w-full rounded-xl border border-emerald-300 bg-white px-3 py-1.5 text-xs font-medium focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none"
                       />
                     </div>
                   )}
@@ -1050,32 +1169,37 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
 
                 {/* Jenis Barang (Dapat dipilih dari daftar atau tambahkan baru di bawahnya) */}
                 <div>
-                  <label className="block text-xs font-bold text-slate-600 uppercase mb-1">
+                  <label className="mb-1 block text-xs font-bold text-slate-600 uppercase">
                     Jenis Barang
                   </label>
                   <select
                     value={isCustomInvJenis ? "__NEW_INV_JENIS__" : jenisBarang}
                     onChange={(e) => {
-                      const val = e.target.value;
+                      const val = e.target.value
                       if (val === "__NEW_INV_JENIS__") {
-                        setIsCustomInvJenis(true);
+                        setIsCustomInvJenis(true)
                       } else {
-                        setIsCustomInvJenis(false);
-                        setJenisBarang(val);
+                        setIsCustomInvJenis(false)
+                        setJenisBarang(val)
                         if (val && !namaBarang.trim()) {
-                          setNamaBarang(val);
+                          setNamaBarang(val)
                         }
                       }
                     }}
-                    className="w-full pl-3.5 pr-9 py-2 text-sm border border-slate-200 rounded-xl bg-white hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 font-medium text-slate-800 shadow-2xs transition-all cursor-pointer"
+                    className="w-full cursor-pointer rounded-xl border border-slate-200 bg-white py-2 pr-9 pl-3.5 text-sm font-medium text-slate-800 shadow-2xs transition-all hover:border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none"
                   >
                     <option value="">-- Otomatis dari Nama Barang --</option>
                     {existingItemNames.map((entry) => (
-                      <option key={`${entry.id}-${entry.namaBarang}`} value={entry.namaBarang}>
+                      <option
+                        key={`${entry.id}-${entry.namaBarang}`}
+                        value={entry.namaBarang}
+                      >
                         {entry.namaBarang}
                       </option>
                     ))}
-                    <option value="__NEW_INV_JENIS__">+ Tambah Jenis Barang Baru...</option>
+                    <option value="__NEW_INV_JENIS__">
+                      + Tambah Jenis Barang Baru...
+                    </option>
                   </select>
                   {isCustomInvJenis && (
                     <div className="mt-2">
@@ -1084,7 +1208,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
                         placeholder="Ketik jenis barang baru (contoh: Kursi)..."
                         value={customInvJenis}
                         onChange={(e) => setCustomInvJenis(e.target.value)}
-                        className="w-full px-3 py-1.5 text-xs bg-white border border-emerald-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 font-medium"
+                        className="w-full rounded-xl border border-emerald-300 bg-white px-3 py-1.5 text-xs font-medium focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none"
                       />
                     </div>
                   )}
@@ -1093,7 +1217,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
 
               {/* Nama Barang */}
               <div>
-                <label className="block text-xs font-bold text-slate-600 uppercase mb-1">
+                <label className="mb-1 block text-xs font-bold text-slate-600 uppercase">
                   Nama Barang
                 </label>
                 <input
@@ -1101,58 +1225,72 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
                   placeholder="Contoh: Kursi Kerja, Single Chair, Meja Rapat..."
                   value={namaBarang}
                   onChange={(e) => {
-                    const val = e.target.value;
-                    setNamaBarang(val);
+                    const val = e.target.value
+                    setNamaBarang(val)
                     // Jika Jenis Barang masih kosong, otomatis deteksi dari Nama Barang
-                    if (!isCustomInvJenis && !jenisBarang.trim() && val.trim()) {
-                      const autoJenis = extractJenisBarangFromNama(val);
+                    if (
+                      !isCustomInvJenis &&
+                      !jenisBarang.trim() &&
+                      val.trim()
+                    ) {
+                      const autoJenis = extractJenisBarangFromNama(val)
                       if (autoJenis) {
                         const matched = existingItemNames.find(
-                          (m) => m.namaBarang.toLowerCase() === autoJenis.toLowerCase()
-                        );
-                        if (matched) setJenisBarang(matched.namaBarang);
+                          (m) =>
+                            m.namaBarang.toLowerCase() ===
+                            autoJenis.toLowerCase()
+                        )
+                        if (matched) setJenisBarang(matched.namaBarang)
                       }
                     }
                   }}
-                  className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-500"
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/25 focus:outline-none"
                   required
                 />
               </div>
 
               {/* Preview Kode Barang Otomatis (Terselip ID Jenis Barang) */}
-              <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200/80 space-y-1.5">
+              <div className="space-y-1.5 rounded-xl border border-emerald-200/80 bg-emerald-50/70 p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
-                    Kode Barang Otomatis (ID Jenis Barang #{computedKodeBarangInfo.itemId})
+                  <span className="text-[11px] font-bold tracking-wider text-emerald-800 uppercase">
+                    Kode Barang Otomatis (ID Jenis Barang #
+                    {computedKodeBarangInfo.itemId})
                   </span>
-                  <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-600 text-white">
+                  <span className="rounded bg-emerald-600 px-2 py-0.5 font-mono text-[11px] font-bold text-white">
                     {computedKodeBarangInfo.roomAndIdSegment}
                   </span>
                 </div>
                 <input
                   type="text"
-                  value={customKodeBarang || computedKodeBarangInfo.fullCode || ""}
+                  value={
+                    customKodeBarang || computedKodeBarangInfo.fullCode || ""
+                  }
                   onChange={(e) => setCustomKodeBarang(e.target.value)}
-                  className="w-full px-3 py-1.5 text-xs font-mono font-bold text-blue-700 bg-white border border-emerald-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+                  className="w-full rounded-lg border border-emerald-200 bg-white px-3 py-1.5 font-mono text-xs font-bold text-blue-700 focus:ring-2 focus:ring-emerald-500/30 focus:outline-none"
                 />
                 <p className="text-[10px] text-slate-500">
-                  Format: <span className="font-mono">INVNT/{computedKodeBarangInfo.codePrefix}/{computedKodeBarangInfo.roomAndIdSegment}/{computedKodeBarangInfo.cleanYear}</span>
+                  Format:{" "}
+                  <span className="font-mono">
+                    INVNT/{computedKodeBarangInfo.codePrefix}/
+                    {computedKodeBarangInfo.roomAndIdSegment}/
+                    {computedKodeBarangInfo.cleanYear}
+                  </span>
                 </p>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <div className="flex items-center justify-between mb-1">
+                  <div className="mb-1 flex items-center justify-between">
                     <label className="block text-xs font-bold text-slate-600 uppercase">
                       Tipe / Ukuran
                     </label>
                     <button
                       type="button"
                       onClick={() => setTipeUkuranList((prev) => [...prev, ""])}
-                      className="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-600 hover:text-emerald-700 cursor-pointer"
+                      className="inline-flex cursor-pointer items-center gap-0.5 text-[10px] font-bold text-emerald-600 hover:text-emerald-700"
                       title="Tambah baris tipe / ukuran (misal Monitor, CPU, UPS)"
                     >
-                      <Plus className="w-3 h-3" />
+                      <Plus className="h-3 w-3" />
                       <span>Tambah</span>
                     </button>
                   </div>
@@ -1168,37 +1306,41 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
                           }
                           value={val}
                           onChange={(e) => {
-                            const raw = e.target.value;
+                            const raw = e.target.value
                             if (raw.includes("\n")) {
                               const lines = raw
                                 .split(/\r?\n/)
                                 .map((l) => l.trim())
-                                .filter(Boolean);
+                                .filter(Boolean)
                               if (lines.length > 1) {
                                 setTipeUkuranList([
                                   ...tipeUkuranList.slice(0, idx),
                                   ...lines,
                                   ...tipeUkuranList.slice(idx + 1),
-                                ]);
-                                return;
+                                ])
+                                return
                               }
                             }
                             setTipeUkuranList(
-                              tipeUkuranList.map((item, i) => (i === idx ? raw : item))
-                            );
+                              tipeUkuranList.map((item, i) =>
+                                i === idx ? raw : item
+                              )
+                            )
                           }}
-                          className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl"
+                          className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
                         />
                         {tipeUkuranList.length > 1 && (
                           <button
                             type="button"
                             onClick={() =>
-                              setTipeUkuranList(tipeUkuranList.filter((_, i) => i !== idx))
+                              setTipeUkuranList(
+                                tipeUkuranList.filter((_, i) => i !== idx)
+                              )
                             }
-                            className="p-1.5 text-slate-400 hover:text-red-500 rounded-lg hover:bg-red-50 transition-colors cursor-pointer shrink-0"
+                            className="shrink-0 cursor-pointer rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-500"
                             title="Hapus baris tipe / ukuran ini"
                           >
-                            <X className="w-3.5 h-3.5" />
+                            <X className="h-3.5 w-3.5" />
                           </button>
                         )}
                       </div>
@@ -1207,49 +1349,49 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-600 uppercase mb-1">
+                  <label className="mb-1 block text-xs font-bold text-slate-600 uppercase">
                     Satuan
                   </label>
                   <input
                     type="text"
                     value={satuan}
                     onChange={(e) => setSatuan(e.target.value)}
-                    className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl"
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-600 uppercase mb-1">
+                  <label className="mb-1 block text-xs font-bold text-slate-600 uppercase">
                     Jumlah
                   </label>
                   <input
                     type="number"
                     value={jumlah}
                     onChange={(e) => {
-                      const nextQty = e.target.value;
-                      setJumlah(nextQty);
-                      recalculateFromPrices(hargaSatuanList, nextQty);
+                      const nextQty = e.target.value
+                      setJumlah(nextQty)
+                      recalculateFromPrices(hargaSatuanList, nextQty)
                     }}
-                    className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl"
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
                     min="1"
                     required
                   />
                 </div>
 
                 <div>
-                  <div className="flex items-center justify-between mb-1">
+                  <div className="mb-1 flex items-center justify-between">
                     <label className="block text-xs font-bold text-slate-600 uppercase">
                       Tahun
                     </label>
                     <button
                       type="button"
                       onClick={() => setTahunList((prev) => [...prev, "2026"])}
-                      className="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-600 hover:text-emerald-700 cursor-pointer"
+                      className="inline-flex cursor-pointer items-center gap-0.5 text-[10px] font-bold text-emerald-600 hover:text-emerald-700"
                       title="Tambah baris tahun perolehan"
                     >
-                      <Plus className="w-3 h-3" />
+                      <Plus className="h-3 w-3" />
                       <span>Tambah</span>
                     </button>
                   </div>
@@ -1259,41 +1401,47 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
                         <input
                           type="text"
                           placeholder={
-                            tahunList.length > 1 ? `Tahun ke-${idx + 1}` : "2026"
+                            tahunList.length > 1
+                              ? `Tahun ke-${idx + 1}`
+                              : "2026"
                           }
                           value={val}
                           onChange={(e) => {
-                            const raw = e.target.value;
+                            const raw = e.target.value
                             if (raw.includes("\n")) {
                               const lines = raw
                                 .split(/\r?\n/)
                                 .map((l) => l.trim())
-                                .filter(Boolean);
+                                .filter(Boolean)
                               if (lines.length > 1) {
                                 setTahunList([
                                   ...tahunList.slice(0, idx),
                                   ...lines,
                                   ...tahunList.slice(idx + 1),
-                                ]);
-                                return;
+                                ])
+                                return
                               }
                             }
                             setTahunList(
-                              tahunList.map((item, i) => (i === idx ? raw : item))
-                            );
+                              tahunList.map((item, i) =>
+                                i === idx ? raw : item
+                              )
+                            )
                           }}
-                          className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl"
+                          className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
                         />
                         {tahunList.length > 1 && (
                           <button
                             type="button"
                             onClick={() =>
-                              setTahunList(tahunList.filter((_, i) => i !== idx))
+                              setTahunList(
+                                tahunList.filter((_, i) => i !== idx)
+                              )
                             }
-                            className="p-1.5 text-slate-400 hover:text-red-500 rounded-lg hover:bg-red-50 transition-colors cursor-pointer shrink-0"
+                            className="shrink-0 cursor-pointer rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-500"
                             title="Hapus baris tahun ini"
                           >
-                            <X className="w-3.5 h-3.5" />
+                            <X className="h-3.5 w-3.5" />
                           </button>
                         )}
                       </div>
@@ -1302,7 +1450,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
                 </div>
 
                 <div>
-                  <div className="flex items-center justify-between mb-1">
+                  <div className="mb-1 flex items-center justify-between">
                     <label className="block text-xs font-bold text-slate-600 uppercase">
                       Kondisi
                     </label>
@@ -1314,10 +1462,10 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
                           { value: "Baik", isCustom: false, customValue: "" },
                         ])
                       }
-                      className="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-600 hover:text-emerald-700 cursor-pointer"
+                      className="inline-flex cursor-pointer items-center gap-0.5 text-[10px] font-bold text-emerald-600 hover:text-emerald-700"
                       title="Tambah baris kondisi"
                     >
-                      <Plus className="w-3 h-3" />
+                      <Plus className="h-3 w-3" />
                       <span>Tambah</span>
                     </button>
                   </div>
@@ -1326,36 +1474,46 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
                       <div key={idx} className="space-y-1">
                         <div className="flex items-center gap-1">
                           <select
-                            value={item.isCustom ? "__NEW_KONDISI__" : item.value}
+                            value={
+                              item.isCustom ? "__NEW_KONDISI__" : item.value
+                            }
                             onChange={(e) => {
-                              const nextVal = e.target.value;
+                              const nextVal = e.target.value
                               setKondisiList(
                                 kondisiList.map((row, i) =>
                                   i === idx
                                     ? nextVal === "__NEW_KONDISI__"
                                       ? { ...row, isCustom: true }
-                                      : { ...row, isCustom: false, value: nextVal }
+                                      : {
+                                          ...row,
+                                          isCustom: false,
+                                          value: nextVal,
+                                        }
                                     : row
                                 )
-                              );
+                              )
                             }}
-                            className="w-full pl-3.5 pr-9 py-2 text-sm border border-slate-200 rounded-xl bg-white hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 font-medium text-slate-800 shadow-2xs transition-all cursor-pointer"
+                            className="w-full cursor-pointer rounded-xl border border-slate-200 bg-white py-2 pr-9 pl-3.5 text-sm font-medium text-slate-800 shadow-2xs transition-all hover:border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none"
                           >
                             <option value="Baik">Baik</option>
                             <option value="Rusak Ringan">Rusak Ringan</option>
                             <option value="Rusak Berat">Rusak Berat</option>
-                            <option value="__NEW_KONDISI__">+ Kondisi Lainnya / Baru...</option>
+                            <option value="__NEW_KONDISI__">
+                              + Kondisi Lainnya / Baru...
+                            </option>
                           </select>
                           {kondisiList.length > 1 && (
                             <button
                               type="button"
                               onClick={() =>
-                                setKondisiList(kondisiList.filter((_, i) => i !== idx))
+                                setKondisiList(
+                                  kondisiList.filter((_, i) => i !== idx)
+                                )
                               }
-                              className="p-1.5 text-slate-400 hover:text-red-500 rounded-lg hover:bg-red-50 transition-colors cursor-pointer shrink-0"
+                              className="shrink-0 cursor-pointer rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-500"
                               title="Hapus baris kondisi ini"
                             >
-                              <X className="w-3.5 h-3.5" />
+                              <X className="h-3.5 w-3.5" />
                             </button>
                           )}
                         </div>
@@ -1367,11 +1525,13 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
                             onChange={(e) =>
                               setKondisiList(
                                 kondisiList.map((row, i) =>
-                                  i === idx ? { ...row, customValue: e.target.value } : row
+                                  i === idx
+                                    ? { ...row, customValue: e.target.value }
+                                    : row
                                 )
                               )
                             }
-                            className="w-full px-3 py-1.5 text-xs bg-white border border-emerald-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 font-medium"
+                            className="w-full rounded-xl border border-emerald-300 bg-white px-3 py-1.5 text-xs font-medium focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none"
                           />
                         )}
                       </div>
@@ -1382,17 +1542,19 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <div className="flex items-center justify-between mb-1">
+                  <div className="mb-1 flex items-center justify-between">
                     <label className="block text-xs font-bold text-slate-600 uppercase">
                       Harga Satuan (Rp)
                     </label>
                     <button
                       type="button"
-                      onClick={() => setHargaSatuanList((prev) => [...prev, ""])}
-                      className="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-600 hover:text-emerald-700 cursor-pointer"
+                      onClick={() =>
+                        setHargaSatuanList((prev) => [...prev, ""])
+                      }
+                      className="inline-flex cursor-pointer items-center gap-0.5 text-[10px] font-bold text-emerald-600 hover:text-emerald-700"
                       title="Tambah baris harga satuan (untuk 1 set berisi beberapa barang)"
                     >
-                      <Plus className="w-3 h-3" />
+                      <Plus className="h-3 w-3" />
                       <span>Tambah</span>
                     </button>
                   </div>
@@ -1409,44 +1571,46 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
                           }
                           value={val}
                           onChange={(e) => {
-                            const raw = e.target.value;
+                            const raw = e.target.value
                             // If user pastes multi-line prices, split into rows automatically
                             if (raw.includes("\n")) {
                               const lines = raw
                                 .split(/\r?\n/)
                                 .map((l) => l.trim())
-                                .filter(Boolean);
+                                .filter(Boolean)
                               if (lines.length > 1) {
                                 const nextList = [
                                   ...hargaSatuanList.slice(0, idx),
                                   ...lines,
                                   ...hargaSatuanList.slice(idx + 1),
-                                ];
-                                setHargaSatuanList(nextList);
-                                recalculateFromPrices(nextList, jumlah);
-                                return;
+                                ]
+                                setHargaSatuanList(nextList)
+                                recalculateFromPrices(nextList, jumlah)
+                                return
                               }
                             }
                             const nextList = hargaSatuanList.map((item, i) =>
                               i === idx ? raw : item
-                            );
-                            setHargaSatuanList(nextList);
-                            recalculateFromPrices(nextList, jumlah);
+                            )
+                            setHargaSatuanList(nextList)
+                            recalculateFromPrices(nextList, jumlah)
                           }}
-                          className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl"
+                          className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
                         />
                         {hargaSatuanList.length > 1 && (
                           <button
                             type="button"
                             onClick={() => {
-                              const nextList = hargaSatuanList.filter((_, i) => i !== idx);
-                              setHargaSatuanList(nextList);
-                              recalculateFromPrices(nextList, jumlah);
+                              const nextList = hargaSatuanList.filter(
+                                (_, i) => i !== idx
+                              )
+                              setHargaSatuanList(nextList)
+                              recalculateFromPrices(nextList, jumlah)
                             }}
-                            className="p-1.5 text-slate-400 hover:text-red-500 rounded-lg hover:bg-red-50 transition-colors cursor-pointer shrink-0"
+                            className="shrink-0 cursor-pointer rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-500"
                             title="Hapus baris harga ini"
                           >
-                            <X className="w-3.5 h-3.5" />
+                            <X className="h-3.5 w-3.5" />
                           </button>
                         )}
                       </div>
@@ -1455,7 +1619,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-600 uppercase mb-1">
+                  <label className="mb-1 block text-xs font-bold text-slate-600 uppercase">
                     Total Harga Perolehan
                   </label>
                   <input
@@ -1463,32 +1627,34 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
                     placeholder="1500000"
                     value={totalHargaPerolehan}
                     onChange={(e) => setTotalHargaPerolehan(e.target.value)}
-                    className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-blue-50/40 font-semibold"
+                    className="w-full rounded-xl border border-slate-200 bg-blue-50/40 px-3 py-2 text-sm font-semibold"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-600 uppercase mb-1">
+                  <label className="mb-1 block text-xs font-bold text-slate-600 uppercase">
                     Pemilikan (Pemilik)
                   </label>
                   <select
                     value={isCustomOwner ? "__NEW_OWNER__" : pemilik}
                     onChange={(e) => {
                       if (e.target.value === "__NEW_OWNER__") {
-                        setIsCustomOwner(true);
+                        setIsCustomOwner(true)
                       } else {
-                        setIsCustomOwner(false);
-                        setPemilik(e.target.value);
+                        setIsCustomOwner(false)
+                        setPemilik(e.target.value)
                       }
                     }}
-                    className="w-full pl-3.5 pr-9 py-2 text-sm border border-slate-200 rounded-xl bg-white hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 font-medium text-slate-800 shadow-2xs transition-all cursor-pointer"
+                    className="w-full cursor-pointer rounded-xl border border-slate-200 bg-white py-2 pr-9 pl-3.5 text-sm font-medium text-slate-800 shadow-2xs transition-all hover:border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none"
                   >
                     {ownerOptions.map((ownerName) => (
                       <option key={ownerName} value={ownerName}>
                         {ownerName}
                       </option>
                     ))}
-                    <option value="__NEW_OWNER__">+ Pemilik Lainnya / Kustom...</option>
+                    <option value="__NEW_OWNER__">
+                      + Pemilik Lainnya / Kustom...
+                    </option>
                   </select>
                   {isCustomOwner && (
                     <div className="mt-2">
@@ -1497,7 +1663,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
                         placeholder="Contoh: PT. Maju Jaya, CV. Karya Mandiri, DPSA..."
                         value={customPemilik}
                         onChange={(e) => setCustomPemilik(e.target.value)}
-                        className="w-full px-3 py-1.5 text-xs bg-white border border-emerald-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 font-medium"
+                        className="w-full rounded-xl border border-emerald-300 bg-white px-3 py-1.5 text-xs font-medium focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none"
                       />
                     </div>
                   )}
@@ -1505,7 +1671,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-600 uppercase mb-1">
+                <label className="mb-1 block text-xs font-bold text-slate-600 uppercase">
                   Keterangan (Letak)
                 </label>
                 <input
@@ -1513,39 +1679,39 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
                   placeholder="Contoh: Ruang Meeting Lantai 2"
                   value={keterangan}
                   onChange={(e) => setKeterangan(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl"
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
                 />
               </div>
             </>
           )}
 
           {/* Dokumen Gambar / Foto Section (Supports Link GDrive/URL or File Upload) */}
-          <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-200/80 space-y-3">
+          <div className="space-y-3 rounded-2xl border border-slate-200/80 bg-slate-50 p-3.5">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-bold text-slate-700 uppercase flex items-center gap-1.5">
-                <ImageIcon className="w-3.5 h-3.5 text-blue-600" />
+              <label className="flex items-center gap-1.5 text-xs font-bold text-slate-700 uppercase">
+                <ImageIcon className="h-3.5 w-3.5 text-blue-600" />
                 <span>Dokumen Gambar / Foto</span>
               </label>
               <div className="inline-flex rounded-lg bg-slate-200/70 p-0.5 text-[11px] font-semibold">
                 <button
                   type="button"
                   onClick={() => setImageMode("link")}
-                  className={`px-2.5 py-1 rounded-md flex items-center gap-1 transition-all cursor-pointer ${
+                  className={`flex cursor-pointer items-center gap-1 rounded-md px-2.5 py-1 transition-all ${
                     imageMode === "link"
                       ? "bg-white text-blue-600 shadow-2xs"
                       : "text-slate-600 hover:text-slate-900"
                   }`}
                 >
-                  <LinkIcon className="w-3 h-3" />
+                  <LinkIcon className="h-3 w-3" />
                   <span>Link GDrive / URL</span>
                 </button>
                 <button
                   type="button"
                   disabled={true}
                   title="Upload foto dinonaktifkan sementara"
-                  className="px-2.5 py-1 rounded-md flex items-center gap-1 transition-all opacity-40 cursor-not-allowed text-slate-400 select-none"
+                  className="flex cursor-not-allowed items-center gap-1 rounded-md px-2.5 py-1 text-slate-400 opacity-40 transition-all select-none"
                 >
-                  <Upload className="w-3 h-3" />
+                  <Upload className="h-3 w-3" />
                   <span>Upload Foto</span>
                 </button>
               </div>
@@ -1566,15 +1732,21 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
                   key="input-image-link"
                   type="text"
                   placeholder="Tempel link Google Drive (https://drive.google.com/...) atau URL gambar"
-                  value={imageValue && !imageValue.startsWith("data:image/") ? imageValue : ""}
+                  value={
+                    imageValue && !imageValue.startsWith("data:image/")
+                      ? imageValue
+                      : ""
+                  }
                   onChange={(e) => {
-                    setUploadedFileName("");
-                    setImageValue(e.target.value || "");
+                    setUploadedFileName("")
+                    setImageValue(e.target.value || "")
                   }}
-                  className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl font-mono text-slate-700"
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-xs text-slate-700"
                 />
                 <p className="text-[10px] text-slate-500">
-                  Mendukung link Google Drive (pastikan akses link diset ke <strong>Siapa saja yang memiliki link</strong>) maupun link gambar langsung.
+                  Mendukung link Google Drive (pastikan akses link diset ke{" "}
+                  <strong>Siapa saja yang memiliki link</strong>) maupun link
+                  gambar langsung.
                 </p>
               </div>
             ) : (
@@ -1582,13 +1754,13 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="px-3.5 py-2 bg-white hover:bg-blue-50 text-blue-600 border border-blue-200 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-blue-200 bg-white px-3.5 py-2 text-xs font-semibold text-blue-600 transition-colors hover:bg-blue-50"
                 >
-                  <Upload className="w-3.5 h-3.5" />
+                  <Upload className="h-3.5 w-3.5" />
                   <span>Pilih File Foto dari Perangkat</span>
                 </button>
                 {uploadedFileName && (
-                  <span className="text-xs text-slate-600 truncate max-w-[200px]">
+                  <span className="max-w-[200px] truncate text-xs text-slate-600">
                     {uploadedFileName}
                   </span>
                 )}
@@ -1597,58 +1769,58 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
 
             {/* Live Image Preview */}
             {resolvedImageToSave && (
-              <div className="flex items-center justify-between p-2.5 bg-white rounded-xl border border-slate-200">
-                <div className="flex items-center gap-3 min-w-0">
+              <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-2.5">
+                <div className="flex min-w-0 items-center gap-3">
                   <img
                     src={resolvedImageToSave}
                     alt="Preview"
                     referrerPolicy="no-referrer"
                     onError={(e) => handleGoogleDriveImageError(e, imageValue)}
-                    className="w-12 h-12 rounded-lg object-cover border border-slate-200 bg-slate-50 shrink-0"
+                    className="h-12 w-12 shrink-0 rounded-lg border border-slate-200 bg-slate-50 object-cover"
                   />
                   <div className="min-w-0">
                     <div className="text-xs font-semibold text-emerald-700">
                       Pratinjau Gambar Siap Disimpan
                     </div>
-                    <div className="text-[10px] text-slate-400 truncate max-w-[240px]">
+                    <div className="max-w-[240px] truncate text-[10px] text-slate-400">
                       {imageValue.startsWith("data:image/")
                         ? uploadedFileName || "Foto dari perangkat"
                         : extractGoogleDriveFileId(imageValue)
-                        ? `Google Drive ID: ${extractGoogleDriveFileId(imageValue)}`
-                        : imageValue}
+                          ? `Google Drive ID: ${extractGoogleDriveFileId(imageValue)}`
+                          : imageValue}
                     </div>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={handleClearImage}
-                  className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                  className="cursor-pointer rounded-lg p-1.5 text-red-500 transition-colors hover:bg-red-50"
                   title="Hapus Gambar"
                 >
-                  <Trash2 className="w-4 h-4" />
+                  <Trash2 className="h-4 w-4" />
                 </button>
               </div>
             )}
           </div>
 
-          <div className="pt-4 flex justify-end gap-3 border-t border-slate-100">
+          <div className="flex justify-end gap-3 border-t border-slate-100 pt-4">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold rounded-xl"
+              className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
             >
               Batal
             </button>
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl shadow-xs"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-blue-700"
             >
-              <Check className="w-4 h-4" />
+              <Check className="h-4 w-4" />
               <span>Simpan Data</span>
             </button>
           </div>
         </form>
       </div>
     </div>
-  );
-};
+  )
+}
