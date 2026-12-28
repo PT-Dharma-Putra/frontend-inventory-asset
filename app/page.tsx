@@ -61,6 +61,7 @@ import {
   isDpsaDivisi,
   getDivisiCode,
   fetchUserOptions,
+  fetchDivisiCodes,
   fetchScanItem,
   fetchMasterConfig,
   saveMasterConfig,
@@ -403,6 +404,7 @@ export default function Home() {
       }
     } catch {}
     refreshDivisiOptions()
+    fetchDivisiCodes()
     setAuthChecked(true)
 
     return () => {
@@ -1123,11 +1125,19 @@ export default function Home() {
           matchedRoomLoc?.kode,
           it.divisi || defaultCodeDivisi
         )
+        const existingStoredKode =
+          (it.kodeBarang && it.kodeBarang.trim() !== "-" ? it.kodeBarang.trim() : "") ||
+          (it.kodeBarcode && it.kodeBarcode.trim() !== "-" ? it.kodeBarcode.trim() : "")
+        const finalKode = existingStoredKode || formattedKode
+        const finalBarcode =
+          it.kodeBarcode && it.kodeBarcode.trim() !== "-"
+            ? it.kodeBarcode.trim()
+            : finalKode
 
         const st = slotStats[matchedIdx]
         st.count += 1
-        if (formattedKode && !st.kodeBarangList.includes(formattedKode)) {
-          st.kodeBarangList.push(formattedKode)
+        if (finalKode && !st.kodeBarangList.includes(finalKode)) {
+          st.kodeBarangList.push(finalKode)
         }
         if (
           ruang &&
@@ -1141,8 +1151,8 @@ export default function Home() {
           ...it,
           jenisBarang: effectiveSlots[matchedIdx].namaBarang,
           namaBarang: normalizeItemTypo(it.namaBarang || ""),
-          kodeBarang: formattedKode,
-          kodeBarcode: formattedKode,
+          kodeBarang: finalKode,
+          kodeBarcode: finalBarcode,
         }
       }
 
@@ -1353,11 +1363,14 @@ export default function Home() {
           fixAssetMasterLocations,
           it.divisi || defaultCodeDivisi
         )
+        const existingStoredKode =
+          it.kodeAktiva && it.kodeAktiva.trim() !== "-" ? it.kodeAktiva.trim() : ""
+        const finalKode = existingStoredKode || formattedKode
 
         const st = slotStats[matchedIdx]
         st.count += 1
-        if (formattedKode && !st.kodeBarangList.includes(formattedKode)) {
-          st.kodeBarangList.push(formattedKode)
+        if (finalKode && !st.kodeBarangList.includes(finalKode)) {
+          st.kodeBarangList.push(finalKode)
         }
         if (
           lok &&
@@ -1369,7 +1382,7 @@ export default function Home() {
 
         const autoValues = calculateFixAssetAutoValues({
           ...it,
-          kodeAktiva: formattedKode,
+          kodeAktiva: finalKode,
           jenisBarang:
             it.jenisBarang || effectiveSlots[matchedIdx]?.namaBarang || "-",
         })
@@ -1377,7 +1390,7 @@ export default function Home() {
         return {
           ...it,
           namaAktivaTetap: normalizeItemTypo(it.namaAktivaTetap || ""),
-          kodeAktiva: formattedKode,
+          kodeAktiva: finalKode,
           jenisBarang:
             it.jenisBarang || effectiveSlots[matchedIdx]?.namaBarang || "-",
           ...autoValues,
