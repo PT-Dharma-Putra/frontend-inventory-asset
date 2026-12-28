@@ -35,6 +35,7 @@ import {
   getTypeBarangDefaultUmur,
   calculateFixAssetAutoValues,
   getPemilikCode,
+  getDivisiCode,
 } from "@/lib/api"
 
 interface AddItemModalProps {
@@ -257,7 +258,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
   const targetDivisiCode =
     !activeDivisi || isAllDivisiValue(activeDivisi)
       ? "DPSA"
-      : activeDivisi.trim().toUpperCase().replace(/\s+/g, "") || "DPSA"
+      : getDivisiCode(activeDivisi)
 
   const computedFixAssetKodeInfo = React.useMemo(() => {
     const trimmedJenis = effectiveFixJenisBarang
